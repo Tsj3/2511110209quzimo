@@ -350,8 +350,10 @@ controller_server:
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.15
-      yaw_goal_tolerance: 0.15
+      # Tighter than the 0.15 m / 0.15 rad acceptance criterion so actual stops
+      # have safety margin for reruns.
+      xy_goal_tolerance: 0.10
+      yaw_goal_tolerance: 0.10
     FollowPath:
       plugin: "pb_omni_pid_pursuit_controller::OmniPidPursuitController"
       translation_kp: 3.0

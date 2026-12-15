@@ -240,8 +240,11 @@ class NavTask(Node):
 
     # ---------- task 1/2 ----------
     def run_single(self, goal, xy_tol, yaw_tol, timeout, settle=1.0,
-                   timeout_clock="wall", early_stop_on_tolerance=False):
+                   timeout_clock="wall", early_stop_on_tolerance=False,
+                   early_stop_xy_tol=None, early_stop_yaw_tol=None):
         started_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        stop_xy = xy_tol if early_stop_xy_tol is None else early_stop_xy_tol
+        stop_yaw = yaw_tol if early_stop_yaw_tol is None else early_stop_yaw_tol
         self.get_logger().info("waiting for navigate_to_pose action server...")
         if not self.nav_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("navigate_to_pose server unavailable")
@@ -279,7 +282,7 @@ class NavTask(Node):
                     except RuntimeError:
                         continue
                     pe, ye = self.pose_error(goal["x"], goal["y"], goal["yaw"], pose)
-                    if pe <= xy_tol and abs(ye) <= yaw_tol:
+                    if pe <= stop_xy and abs(ye) <= stop_yaw:
                         # Require a stable stay inside tolerance, not a
                         # momentary crossing while still rotating.
                         if within_since is None:
@@ -347,6 +350,10 @@ class NavTask(Node):
             "action_succeeded": bool(action_ok),
             "timed_out": timed_out,
             "early_stopped_on_tolerance": bool(early_stopped),
+            "early_stop_thresholds": (
+                {"xy_m": stop_xy, "yaw_rad": stop_yaw}
+                if early_stop_on_tolerance else None
+            ),
             "within_tolerance": bool(within),
             "result": result,
             "meta": run_meta(timeout_clock, started_at),
@@ -611,6 +618,10 @@ def main():
     ap.add_argument("--early-stop-on-tolerance", action="store_true",
                     help="single only: cancel once the physical pose is inside "
                          "tolerance (extra-yaw test; see README)")
+    ap.add_argument("--early-stop-xy-tol", type=float, default=None,
+                    help="single only: stricter stop threshold (m) for early-stop")
+    ap.add_argument("--early-stop-yaw-tol", type=float, default=None,
+                    help="single only: stricter stop threshold (rad) for early-stop")
     ap.add_argument("--settle", type=float, default=1.0)
     ap.add_argument("--out", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -629,6 +640,10 @@ def main():
         print(f"warning: ignoring unknown arguments: {unknown}", file=sys.stderr)
     if args.xy_tol <= 0 or args.yaw_tol <= 0 or args.timeout <= 0 or args.settle < 0:
         ap.error("--xy-tol/--yaw-tol/--timeout must be > 0 and --settle >= 0")
+    for opt in ("early_stop_xy_tol", "early_stop_yaw_tol"):
+        val = getattr(args, opt)
+        if val is not None and val <= 0:
+            ap.error(f"--{opt.replace('_', '-')} must be > 0")
 
     rclpy.init(
         args=list(sys.argv)
@@ -644,7 +659,9 @@ def main():
                 raise ValueError("single expects exactly one goal")
             rec = node.run_single(g[0], args.xy_tol, args.yaw_tol, args.timeout, args.settle,
                                   timeout_clock=args.timeout_clock,
-                                  early_stop_on_tolerance=args.early_stop_on_tolerance)
+                                  early_stop_on_tolerance=args.early_stop_on_tolerance,
+                                  early_stop_xy_tol=args.early_stop_xy_tol,
+                                  early_stop_yaw_tol=args.early_stop_yaw_tol)
         elif args.cmd == "waypoints":
             wps = parse_waypoints(args.waypoints)
             rec = node.run_waypoints(wps, args.xy_tol, args.yaw_tol, args.timeout, args.settle,

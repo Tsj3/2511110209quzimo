@@ -14,8 +14,8 @@ simulation:
 
 navigation:
   goal_frame: map                          # 目标点坐标系（三项任务相同）
-  position_tolerance_m: 0.15               # nav2 controller_server SimpleGoalChecker.xy_goal_tolerance
-  heading_tolerance_rad: 0.15              # 本项目收紧后的 yaw_goal_tolerance（上游 6.28 rad 关闭了朝向约束）
+  position_tolerance_m: 0.15               # 验收/记录容差；controller SimpleGoalChecker.xy_goal_tolerance 内部收紧为 0.10 m
+  heading_tolerance_rad: 0.15              # 验收/记录容差；yaw_goal_tolerance 内部收紧为 0.10 rad（上游 6.28 rad 关闭朝向约束）
   single_point_timeout_s: 60.0             # 单点超时（默认墙钟秒；--timeout-clock sim 时为仿真秒）
   waypoint_timeout_s: 60.0                 # 每个路点的超时（同上口径）
   timeout_clock: wall                      # wall=墙钟（默认）；sim=ROS /clock 仿真时间，见 README

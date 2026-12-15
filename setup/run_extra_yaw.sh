@@ -20,6 +20,7 @@ docker exec -e NAV_RUN_ID="$NAV_RUN_ID" smbu_nav bash -lc '
   source /opt/ros/humble/setup.bash; source /root/ros_ws/install/setup.bash;
   python3 /workspace/scripts/nav_task.py --xy-tol 0.15 --yaw-tol 0.15 --timeout 90 \
     --early-stop-on-tolerance \
+    --early-stop-xy-tol 0.06 --early-stop-yaw-tol 0.06 \
     --out /workspace/results/extra_yaw/run.json single --goal "1.5,0.0,1.5708" \
     > /tmp/extra_yaw.log 2>&1
   grep -E "\"position_error_m\"|\"heading_error_rad\"|\"elapsed_(sim|wall)_s\"|\"action_status\"|\"early_stopped|\"result\"" /tmp/extra_yaw.log | tail -7'

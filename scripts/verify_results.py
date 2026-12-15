@@ -7,6 +7,7 @@ Exit code 0 iff every check passes.
 import hashlib
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -254,6 +255,11 @@ def main():
             and ey.get("early_stopped_on_tolerance") is True
             and ey.get("action_succeeded") is False,
             f"action={ey['action_status']} early={ey.get('early_stopped_on_tolerance')}")
+    est = ey.get("early_stop_thresholds") or {}
+    c.check("extra-yaw: early-stop thresholds are stricter than acceptance",
+            0 < est.get("xy_m", 1e9) <= ey["tolerances"]["xy_m"]
+            and 0 < est.get("yaw_rad", 1e9) <= ey["tolerances"]["yaw_rad"],
+            str(est))
     c.check("extra-yaw: result success", ey["result"] == "success",
             f"result={ey['result']} action={ey['action_status']} "
             f"early_stop={ey.get('early_stopped_on_tolerance')}")
@@ -297,6 +303,25 @@ def main():
         path = RESULTS / rel
         c.check(f"manifest: {rel} hash matches (not stale/substituted)",
                 path.exists() and sha256_file(path) == digest, rel)
+
+    # ---------- Config / git provenance ----------
+    cfg_text = (ROOT / "config/nav2_params.yaml").read_text(encoding="utf-8")
+    c.check("config: main BT is Nav2 stock no-recovery tree",
+            "navigate_w_replanning_only_if_goal_is_updated.xml" in cfg_text
+            and "navigate_to_pose_w_replanning_and_recovery.xml" not in cfg_text)
+    c.check("config: stop_on_failure on and internal tolerance tightened to 0.10",
+            "stop_on_failure: true" in cfg_text
+            and "xy_goal_tolerance: 0.10" in cfg_text
+            and "yaw_goal_tolerance: 0.10" in cfg_text)
+    manifest_commit = manifest.get("git_commit")
+    if (ROOT / ".git").exists() and manifest_commit:
+        proc = subprocess.run(
+            ["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+             str(manifest_commit), "HEAD"],
+            capture_output=True, text=True,
+        )
+        c.check("manifest: git_commit is an ancestor of HEAD",
+                proc.returncode == 0, f"{str(manifest_commit)[:7]} -> HEAD")
 
     # ---------- Documentation / field consistency ----------
     c.check("task3: successful waypoints record error_basis",

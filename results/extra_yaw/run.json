@@ -13,39 +13,43 @@
     "timeout_s": 90.0
   },
   "initial_pose": {
-    "x": 0.004349462628911261,
-    "y": -0.011366905990499892,
-    "z": 0.0016350556253196986,
-    "yaw": 0.0005918374744036202,
-    "yaw_deg": 0.03390978944100933,
-    "stamp_s": 1.600000099,
+    "x": 0.004272863851850781,
+    "y": -0.011570365711306633,
+    "z": 0.0014579922124055376,
+    "yaw": 0.0006159000717264691,
+    "yaw_deg": 0.03528847471173136,
+    "stamp_s": 0.9000000990000001,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 1.3882019732599926,
-    "y": -0.06325225142968714,
-    "z": 0.006303094428690939,
-    "yaw": 1.71552389527913,
-    "yaw_deg": 98.29227885333717,
-    "stamp_s": 8.800000099,
+    "x": 1.500077356879059,
+    "y": 0.07363043581797357,
+    "z": 0.0032993820074810167,
+    "yaw": 1.7138172932487183,
+    "yaw_deg": 98.19449775968612,
+    "stamp_s": 8.350000099,
     "frame": "base_footprint"
   },
-  "position_error_m": 0.12845094820157524,
-  "heading_error_rad": 0.14472389527913013,
-  "heading_error_deg": 8.292068394187455,
-  "elapsed_sim_s": 6.765,
-  "elapsed_wall_s": 14.24624008500001,
+  "position_error_m": 0.07363047645392133,
+  "heading_error_rad": 0.14301729324871837,
+  "heading_error_deg": 8.194287300536404,
+  "elapsed_sim_s": 7.045,
+  "elapsed_wall_s": 19.182623603000025,
   "action_accepted": true,
   "action_status": "canceled",
   "action_succeeded": false,
   "timed_out": false,
   "early_stopped_on_tolerance": true,
+  "early_stop_thresholds": {
+    "xy_m": 0.06,
+    "yaw_rad": 0.06
+  },
   "within_tolerance": true,
   "result": "success",
   "meta": {
-    "started_at": "2026-12-15T11:50:17.505296+00:00",
-    "run_id": "20261215T194613-6222",
-    "nav_task_sha256": "3801fe33da894fb429de2ef27b9f6874c01234b782a9fcf014b22c87da53acc2",
+    "started_at": "2026-12-15T12:00:18.865144+00:00",
+    "run_id": "20261215T200004-4558",
+    "nav_task_sha256": "1aa3b90f0584190e6041dba0d5f30df39bcca4a554db35d3e69b65121cae6a78",
     "timeout_clock": "wall"
   }
 }
