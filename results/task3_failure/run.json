@@ -30,21 +30,21 @@
     "timeout_s_per_waypoint": 90.0
   },
   "initial_pose": {
-    "x": 0.003958519781060467,
-    "y": -0.011243617250189823,
-    "z": 0.001354700003584127,
-    "yaw": 0.0005994197814525256,
-    "yaw_deg": 0.034344223633883904,
-    "stamp_s": 1.300000099,
+    "x": 0.004026752401327577,
+    "y": -0.011301935344566935,
+    "z": 0.0014072308246032119,
+    "yaw": 0.0006076937654154157,
+    "yaw_deg": 0.03481828799471643,
+    "stamp_s": 0.950000099,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 0.438979645931375,
-    "y": -0.009190305412181436,
-    "z": 0.030488064039476206,
-    "yaw": 0.0007393940014494141,
-    "yaw_deg": 0.042364155680341305,
-    "stamp_s": 3.950000099,
+    "x": 0.43397263947099407,
+    "y": -0.008982343230697507,
+    "z": 0.004670796335750942,
+    "yaw": 0.0005312727698408835,
+    "yaw_deg": 0.03043968748210779,
+    "stamp_s": 4.250000099,
     "frame": "base_footprint"
   },
   "waypoints": [
@@ -56,20 +56,21 @@
         "yaw": 0.0
       },
       "result": "success",
-      "position_error_m": 0.06447303969922008,
-      "heading_error_rad": 0.0007273267233954069,
-      "heading_error_deg": 0.04167275157763585,
-      "elapsed_sim_s": 2.8,
-      "elapsed_wall_s": 4.679070673000069,
+      "position_error_m": 0.09493338126685688,
+      "heading_error_rad": 0.0003984732667380764,
+      "heading_error_deg": 0.022830836432882466,
+      "elapsed_sim_s": 2.585,
+      "elapsed_wall_s": 5.211812054999996,
       "arrival_pose": {
-        "x": 0.4361143907274421,
-        "y": -0.008683419598941207,
-        "z": 0.02822348865773184,
-        "yaw": 0.000727326723395407,
-        "yaw_deg": 0.04167275157763585,
-        "stamp_s": 3.900000099,
+        "x": 0.4056660824539883,
+        "y": -0.010651707805825038,
+        "z": 0.03622879906791792,
+        "yaw": 0.00039847326673807644,
+        "yaw_deg": 0.02283083643288247,
+        "stamp_s": 3.600000099,
         "frame": "base_footprint"
-      }
+      },
+      "error_basis": "best_sample"
     },
     {
       "index": 1,
@@ -84,7 +85,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 2,
@@ -99,7 +101,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 3,
@@ -114,7 +117,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     }
   ],
   "action_status": "aborted",
@@ -123,14 +127,14 @@
   ],
   "timed_out_index": null,
   "failure_index": 1,
-  "elapsed_sim_s": 2.965,
-  "elapsed_wall_s": 4.981240694999997,
+  "elapsed_sim_s": 2.711,
+  "elapsed_wall_s": 5.515280073999975,
   "all_success": false,
   "result": "failed",
   "meta": {
-    "started_at": "2026-12-15T10:55:43.186153+00:00",
-    "run_id": "20261215T184814-16429",
-    "nav_task_sha256": "724a77a49947e24c6fe934009ebbf59346da31779684f2140743e3296c2ddeb8",
+    "started_at": "2026-12-15T11:49:48.262483+00:00",
+    "run_id": "20261215T194613-6222",
+    "nav_task_sha256": "3801fe33da894fb429de2ef27b9f6874c01234b782a9fcf014b22c87da53acc2",
     "timeout_clock": "wall"
   }
 }

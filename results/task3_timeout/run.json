@@ -30,21 +30,21 @@
     "timeout_s_per_waypoint": 2.0
   },
   "initial_pose": {
-    "x": 0.004143764622433856,
-    "y": -0.011389326314326948,
-    "z": 0.0015772868588705758,
-    "yaw": 0.000586867244865794,
-    "yaw_deg": 0.033625016265280624,
-    "stamp_s": 1.200000099,
+    "x": 0.003972740672811836,
+    "y": -0.011215411461549432,
+    "z": 0.0016694002553074416,
+    "yaw": 0.0005762446326596445,
+    "yaw_deg": 0.033016385418464106,
+    "stamp_s": 1.350000099,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 0.23808729864704278,
-    "y": -0.005381376189014646,
-    "z": 0.03130900564131301,
-    "yaw": 7.065545720369083e-05,
-    "yaw_deg": 0.004048259497338694,
-    "stamp_s": 3.450000099,
+    "x": 0.21729460231247558,
+    "y": -0.005997049589123757,
+    "z": 0.03213421981844043,
+    "yaw": 0.0001026593361074282,
+    "yaw_deg": 0.005881946686570617,
+    "stamp_s": 3.400000099,
     "frame": "base_footprint"
   },
   "waypoints": [
@@ -61,7 +61,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 1,
@@ -76,7 +77,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 2,
@@ -91,7 +93,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 3,
@@ -106,21 +109,22 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     }
   ],
   "action_status": "canceled",
   "missed_waypoints": [],
   "timed_out_index": 0,
   "failure_index": 0,
-  "elapsed_sim_s": 1.8339999999999999,
-  "elapsed_wall_s": 3.015761788999953,
+  "elapsed_sim_s": 1.4980000000000002,
+  "elapsed_wall_s": 3.014599228999998,
   "all_success": false,
   "result": "failed",
   "meta": {
-    "started_at": "2026-12-15T10:54:48.833797+00:00",
-    "run_id": "20261215T184814-16429",
-    "nav_task_sha256": "724a77a49947e24c6fe934009ebbf59346da31779684f2140743e3296c2ddeb8",
+    "started_at": "2026-12-15T11:48:53.339316+00:00",
+    "run_id": "20261215T194613-6222",
+    "nav_task_sha256": "3801fe33da894fb429de2ef27b9f6874c01234b782a9fcf014b22c87da53acc2",
     "timeout_clock": "wall"
   }
 }

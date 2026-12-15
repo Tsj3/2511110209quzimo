@@ -30,21 +30,21 @@
     "timeout_s_per_waypoint": 2.0
   },
   "initial_pose": {
-    "x": 0.004171577487498479,
-    "y": -0.011342403034385435,
-    "z": 0.0015470175995643863,
-    "yaw": 0.0006022587129209344,
-    "yaw_deg": 0.0345068824253506,
+    "x": 0.003628837011010499,
+    "y": -0.011332319346295446,
+    "z": 0.0014793542313015547,
+    "yaw": 0.0005942650526487019,
+    "yaw_deg": 0.03404887942889028,
     "stamp_s": 1.450000099,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 0.43272243291659485,
-    "y": -0.007741543048928241,
-    "z": 0.010084701286180244,
-    "yaw": 0.0005064970628028551,
-    "yaw_deg": 0.029020144034376198,
-    "stamp_s": 4.650000099,
+    "x": 0.4173888130827607,
+    "y": -0.008242890230509147,
+    "z": 0.0143556737297603,
+    "yaw": 0.0005327314505018862,
+    "yaw_deg": 0.0305232637276406,
+    "stamp_s": 4.550000099,
     "frame": "base_footprint"
   },
   "waypoints": [
@@ -61,7 +61,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 1,
@@ -76,7 +77,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 2,
@@ -91,7 +93,8 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     },
     {
       "index": 3,
@@ -106,21 +109,22 @@
       "heading_error_deg": null,
       "elapsed_sim_s": null,
       "elapsed_wall_s": null,
-      "arrival_pose": null
+      "arrival_pose": null,
+      "error_basis": null
     }
   ],
   "action_status": "canceled",
   "missed_waypoints": [],
   "timed_out_index": 0,
   "failure_index": 0,
-  "elapsed_sim_s": 2.6310000000000002,
-  "elapsed_wall_s": 4.458610931999829,
+  "elapsed_sim_s": 2.515,
+  "elapsed_wall_s": 5.154534330999979,
   "all_success": false,
   "result": "failed",
   "meta": {
-    "started_at": "2026-12-15T10:55:15.481273+00:00",
-    "run_id": "20261215T184814-16429",
-    "nav_task_sha256": "724a77a49947e24c6fe934009ebbf59346da31779684f2140743e3296c2ddeb8",
+    "started_at": "2026-12-15T11:49:19.080986+00:00",
+    "run_id": "20261215T194613-6222",
+    "nav_task_sha256": "3801fe33da894fb429de2ef27b9f6874c01234b782a9fcf014b22c87da53acc2",
     "timeout_clock": "sim"
   }
 }

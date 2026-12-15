@@ -409,26 +409,26 @@ bash <REPO>/setup/run_extra_yaw.sh
 ## 5. 运行记录
 
 以下数字来自最终版脚本的一次统一复跑：`bash setup/run_all.sh`，
-`NAV_RUN_ID=20261215T184814-16429`，完成于 2026-12-15T10:56:34.111135+00:00（UTC），
+`NAV_RUN_ID=20261215T194613-6222`，完成于 2026-12-15T11:50:44.189410+00:00（UTC），
 `results/manifest.json` 记录了每个结果文件的 SHA-256 与 `nav_task.py` 哈希；
 每个 `run.json` 的 `meta.run_id` 与之一致。`verify_results.py` 113 项全 PASS。
 
 ### 5.1 任务一：单点导航
 
 - 输入：`map` 系目标点 `(1.5, 0.0, yaw=0.0)`；初始位姿约
-  `(0.0045, -0.0115, 0.0006)`；
+  `(0.0042, -0.0115, 0.0006)`；
   目标位于左侧空旷区，距最近障碍物约 1.2 m。
 - 结果文件：`results/task1/run.json`。
 
 | 字段 | 数值 |
 | --- | --- |
 | 目标点（map） | `(1.5, 0.0, yaw=0.0 rad)` |
-| 初始位姿（map） | `(0.0045, -0.0115, yaw=0.0006 rad)` |
-| 实际停止位姿（map, `base_footprint`） | `(1.4200, -0.0099, yaw=0.0005 rad)` |
-| 位置误差 | `0.0806 m`（≤ 0.15 m） |
-| 朝向误差 | `0.000523 rad` = `0.0300°`（≤ 0.15 rad） |
-| 耗时（仿真时间） | `3.570 s` |
-| 耗时（墙钟） | `6.061 s` |
+| 初始位姿（map） | `(0.0042, -0.0115, yaw=0.0006 rad)` |
+| 实际停止位姿（map, `base_footprint`） | `(1.4175, -0.0101, yaw=0.0004 rad)` |
+| 位置误差 | `0.0831 m`（≤ 0.15 m） |
+| 朝向误差 | `0.000401 rad` = `0.0230°`（≤ 0.15 rad） |
+| 耗时（仿真时间） | `3.493 s` |
+| 耗时（墙钟） | `8.811 s` |
 | 动作结果 | `succeeded`；任务判定 `success` |
 
 ### 5.2 任务二：停发非核心 TF（源头停发）
@@ -446,14 +446,14 @@ bash <REPO>/setup/run_extra_yaw.sh
 | --- | --- | --- |
 | 导航 TF 边数 / 源头 `sim_tf` 边数 | 24 / 21 | 8 / 5 |
 | 目标点 | `(1.5, 0.0, yaw=0.0)` | `(1.5, 0.0, yaw=0.0)` |
-| 实际停止位姿 | `(1.4200, -0.0099, yaw=0.0005)` | `(1.4657, -0.0094, yaw=0.0003)` |
-| 位置误差 | `0.0806 m` | `0.0355 m` |
-| 朝向误差 | `0.000523 rad` | `0.000314 rad` |
-| 耗时（仿真 / 墙钟） | `3.570 s / 6.061 s` | `3.732 s / 6.411 s` |
+| 实际停止位姿 | `(1.4175, -0.0101, yaw=0.0004)` | `(1.4189, -0.0104, yaw=0.0005)` |
+| 位置误差 | `0.0831 m` | `0.0818 m` |
+| 朝向误差 | `0.000401 rad` | `0.000469 rad` |
+| 耗时（仿真 / 墙钟） | `3.493 s / 8.811 s` | `3.457 s / 6.873 s` |
 | 动作结果 | `succeeded` / `success` | `succeeded` / `success` |
 
-两次停止点相差 `0.0457 m`（两次位置误差均 < 0.09 m；独立复跑的停止点
-差异在历次统一复跑中观测到 0.008–0.105 m，验收阈值取位置容差 0.15 m）。
+两次停止点相差 `0.0014 m`（位置误差分别为 `0.0831 m`、`0.0818 m`；
+独立复跑的停止点差异在历次统一复跑中观测到 0.001–0.105 m，验收阈值取位置容差 0.15 m）。
 
 停发的 16 个子帧：
 `armor_support_frame_0..3`、`armor_0..3`、`front_left_wheel`、`front_right_wheel`、
@@ -475,17 +475,19 @@ bash <REPO>/setup/run_extra_yaw.sh
 
 | 序号 | 路点 (x, y, yaw) | 动作结果 | 位置误差 | 朝向误差 | 耗时（仿真） | 耗时（墙钟） | 实际到达位姿 (x, y) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | `(0.5, 0.0, 0.0)` | `success` | `0.0866 m` | `0.00047 rad` | `2.665 s` | `4.509 s` | `(0.4140, -0.0100)` |
-| 1 | `(1.5, 0.2, 0.0)` | `success` | `0.1001 m` | `0.00103 rad` | `4.452 s` | `7.685 s` | `(1.4909, 0.1004)` |
-| 2 | `(1.2, 1.4, 0.0)` | `success` | `0.1172 m` | `0.00156 rad` | `11.673 s` | `20.809 s` | `(1.1972, 1.2828)` |
-| 3 | `(0.8, 0.8, 0.0)` | `success` | `0.1187 m` | `0.00045 rad` | `2.988 s` | `5.338 s` | `(0.8491, 0.9081)` |
+| 0 | `(0.5, 0.0, 0.0)` | `success` | `0.0734 m` | `0.00041 rad` | `2.571 s` | `5.424 s` | `(0.4269, -0.0072)` |
+| 1 | `(1.5, 0.2, 0.0)` | `success` | `0.1326 m` | `0.00098 rad` | `4.151 s` | `8.688 s` | `(1.4497, 0.0773)` |
+| 2 | `(1.2, 1.4, 0.0)` | `success` | `0.1139 m` | `0.00152 rad` | `11.339 s` | `24.333 s` | `(1.2019, 1.2861)` |
+| 3 | `(0.8, 0.8, 0.0)` | `success` | `0.0772 m` | `0.00061 rad` | `3.262 s` | `7.037 s` | `(0.7988, 0.8772)` |
 
 整条路线：`action_status = succeeded`，`missed_waypoints = []`，`all_success = true`，
-`failure_index = null`，总耗时 `21.778 s`（仿真）/
-`38.341 s`（墙钟），最终停在
-`(0.8491, 0.9081)`。最大位置误差
-`0.1187 m`，距 0.15 m 容差的裕度
-见第 8 节第 7 条。
+`failure_index = null`，总耗时 `21.323 s`（仿真）/
+`45.483 s`（墙钟），最终停在
+`(0.7988, 0.8772)`。最大位置误差
+`0.1326 m`，距 0.15 m 容差的裕度
+`0.0174 m`，偏贴边（见第 8 节第 7 条）。前 3 个路点的 `error_basis` 为
+`best_sample`（feedback 切换瞬间已开始驶向下一路点），最后一个点为
+`completion_pose`（与最终停稳位姿一致）。
 
 > 单点仿真耗时与墙钟耗时比例会随 WSL2 下 `point_lio`/Nav2 与软件渲染的 CPU 竞争而变化
 > （正常路段约 0.5×，个别阶段仿真时钟可短暂快于墙钟）；`run.json` 同时记录
@@ -499,19 +501,19 @@ bash <REPO>/setup/run_extra_yaw.sh
 
 | 字段 | 数值 |
 | --- | --- |
-| 初始位姿 | `(0.0041, -0.0114)` |
+| 初始位姿 | `(0.0040, -0.0112)` |
 | 第 0 点结果 | `timeout`（`timed_out_index = 0`，`failure_index = 0`） |
 | 第 1–3 点结果 | `not_attempted`（未继续执行） |
 | 动作状态 | `canceled` |
-| 取消后停止位姿 | `(0.2381, -0.0054)`，未到达第 0 点 |
+| 取消后停止位姿 | `(0.2173, -0.0060)`，未到达第 0 点 |
 | 总体结果 | `failed` |
-| 总耗时 | 仿真 `1.834 s` / 墙钟 `3.016 s` |
+| 总耗时 | 仿真 `1.498 s` / 墙钟 `3.015 s` |
 
 仿真时钟口径 `results/task3_timeout_sim/run.json`：`--timeout-clock sim`，
 每点超时 `2.0` 仿真秒。结果同为第 0 点 `timeout`、其余 `not_attempted`、
 动作 `canceled`、总体 `failed`；停止位姿
-`(0.4327, -0.0077)`，总耗时仿真
-`2.631 s` / 墙钟 `4.459 s`
+`(0.4174, -0.0082)`，总耗时仿真
+`2.515 s` / 墙钟 `5.155 s`
 （仿真约 0.5× 墙钟，同样 2 s 超时墙钟更久、机器人走得更远，符合口径定义）。
 `meta.timeout_clock` 记录口径，`verify_results.py` 对此有专门检查。
 
@@ -524,13 +526,13 @@ bash <REPO>/setup/run_extra_yaw.sh
 
 | 字段 | 数值 |
 | --- | --- |
-| 第 0 点 | `success`，位置误差 `0.0645 m` |
+| 第 0 点 | `success`，位置误差 `0.0949 m` |
 | 第 1 点（障碍内） | `failed`（`failure_index = 1`，`timed_out_index = null`，非客户端超时） |
 | 第 2–3 点 | `not_attempted` |
 | `missed_waypoints` | `[1]` |
 | 动作状态 | `aborted`（waypoint_follower 原生终止：日志 `Failed to process waypoint 1 ... stop on failure is enabled`；planner 日志 `Either of the start or goal pose are an obstacle!`） |
-| 停止位姿 | `(0.4390, -0.0092)`，距上一路点约 0.06 m，停在失败位置 |
-| 总耗时 | 仿真 `2.965 s` / 墙钟 `4.981 s` |
+| 停止位姿 | `(0.4340, -0.0090)`，距上一路点约 0.07 m，停在失败位置 |
+| 总耗时 | 仿真 `2.711 s` / 墙钟 `5.515 s` |
 
 配置说明：**主配置 `config/nav2_params.yaml` 本身**已把
 `bt_navigator.default_nav_to_pose_bt_xml` 设为 Nav2 自带无 recovery 的
@@ -552,12 +554,16 @@ RoundRobin 清代价地图/BackUp 1.0 m）在试跑中会让机器人 recovery �
 
 | 字段 | 数值 |
 | --- | --- |
-| 实际停止位姿 | `(1.4968, -0.0054, yaw=1.6012 rad = 91.74°)` |
-| 位置误差 | `0.0063 m`（≤ 0.15 m） |
-| 朝向误差 | `0.030392 rad`（≤ 0.15 rad） |
-| 耗时 | 仿真 `6.775 s` / 墙钟 `11.644 s` |
+| 实际停止位姿 | `(1.3882, -0.0633, yaw=1.7155 rad = 98.29°)` |
+| 位置误差 | `0.1285 m`（≤ 0.15 m） |
+| 朝向误差 | `0.144724 rad`（≤ 0.15 rad） |
+| 耗时 | 仿真 `6.765 s` / 墙钟 `14.246 s` |
 | 动作状态 | `canceled`（`early_stopped_on_tolerance = true`，见下） |
 | 任务判定 | `success`（以物理底盘位姿 `base_footprint` 为判据） |
+
+> 本次复跑的 yaw=90° 测试位置误差 `0.1285 m`、朝向误差 `0.144724 rad`，
+> 都贴近 0.15 容差（朝向仅剩约 `0.0053 rad` 裕度），说明该逆风工况下
+> 旋转隔离参数的收敛裕度仍然偏小。
 
 为什么动作状态是 `canceled` 而非 `succeeded`：Nav2 目标检查器看的是
 `gimbal_yaw_fake` 基座系，`fake_vel_transform` 把该系 yaw 恒定抵消为约 0，
@@ -573,9 +579,13 @@ RoundRobin 清代价地图/BackUp 1.0 m）在试跑中会让机器人 recovery �
 每个 `run.json` 含 `meta`：`started_at`（UTC）、`run_id`（同一次
 `run_all.sh` 共享）、`nav_task_sha256`、`timeout_clock`。
 `results/manifest.json` 记录 run_id、完成时间、git commit（复跑时
-工作树的 HEAD，提交本身在复跑之后）与全部结果文件（含 TF 的
-txt/dot/json）SHA-256。`verify_results.py` 检查各记录 run_id 与 manifest 一致且
-文件哈希未变，单独重跑某项后旧 manifest 会校验失败，须重跑 `run_all.sh`。
+工作树的 HEAD）与全部结果文件（含 TF 的 txt/dot/json）SHA-256。
+本次统一复跑的 `git_commit = 2ae7682` 是生成结果时的**代码提交**；结果文件
+随后作为单独提交写入仓库，因此最终 `HEAD` 会领先于它一个仅含 `results/` 的
+commit，`manifest.git_commit` 是最终 HEAD 的祖先而不是相等。`verify_results.py`
+检查各记录 run_id 与 manifest 一致、各文件 SHA-256 未变以及 `nav_task.py` 哈希
+匹配，不要求 `manifest.git_commit == HEAD`；单独重跑某项后旧 manifest 会校验
+失败，须重跑 `run_all.sh`。
 
 ---
 
@@ -591,11 +601,11 @@ txt/dot/json）SHA-256。`verify_results.py` 检查各记录 run_id 与 manifest
 {
   "goal": {"x": 1.5, "y": 0.0, "yaw": 0.0},
   "tolerances": {"xy_m": 0.15, "yaw_rad": 0.15, "timeout_s": 60.0},
-  "final_pose": {"x": 1.4200, "y": -0.0099, "yaw": 0.0005},
-  "position_error_m": 0.0806,
-  "heading_error_rad": 0.000523,
-  "elapsed_sim_s": 3.570,
-  "elapsed_wall_s": 6.061,
+  "final_pose": {"x": 1.4175, "y": -0.0101, "yaw": 0.0004},
+  "position_error_m": 0.0831,
+  "heading_error_rad": 0.000401,
+  "elapsed_sim_s": 3.493,
+  "elapsed_wall_s": 8.811,
   "action_status": "succeeded",
   "within_tolerance": true,
   "result": "success"
@@ -612,10 +622,10 @@ txt/dot/json）SHA-256。`verify_results.py` 检查各记录 run_id 与 manifest
 {
   "tolerances": {"xy_m": 0.15, "yaw_rad": 0.15, "timeout_s_per_waypoint": 60.0},
   "waypoints": [
-    {"index": 0, "result": "success", "position_error_m": 0.0866},
-    {"index": 1, "result": "success", "position_error_m": 0.1001},
-    {"index": 2, "result": "success", "position_error_m": 0.1172},
-    {"index": 3, "result": "success", "position_error_m": 0.1187}
+    {"index": 0, "result": "success", "position_error_m": 0.0734},
+    {"index": 1, "result": "success", "position_error_m": 0.1326},
+    {"index": 2, "result": "success", "position_error_m": 0.1139},
+    {"index": 3, "result": "success", "position_error_m": 0.0772}
   ],
   "missed_waypoints": [],
   "all_success": true,
@@ -661,21 +671,22 @@ TF 树边数 24→8 及“删边集合 == 停发清单”、8 条核心边保留
 `bash tests/run_tests.sh` 共 17 项（tf_gate 过滤、nav_task 纯函数与超时口径、
 verify 误差重算、URDF 裁剪、旋转参数生成），无需 ROS 即可运行。
 
-- **任务一**：动作结果 `succeeded`；停止位置误差 `0.0806 m ≤ 0.15 m`，朝向误差
-  `0.000523 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
+- **任务一**：动作结果 `succeeded`；停止位置误差 `0.0831 m ≤ 0.15 m`，朝向误差
+  `0.000401 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
 - **任务二**：修改后导航 TF 树 8 条边、源头 `sim_tf` 5 条边，与 16 条停发清单一致
   （`results/task2/tf_after.txt`、`results/task2/sim_tf_after.txt`、`config/tf_block.txt`、`docs/tf_analysis.md`）；
-  同目标点复跑成功，误差 `0.0355 m / 0.000314 rad`（`results/task2/run.json`），
-  停止点与任务一相差 `0.0457 m`（< 位置容差 0.15 m）。
+  同目标点复跑成功，误差 `0.0818 m / 0.000469 rad`（`results/task2/run.json`），
+  停止点与任务一相差 `0.0014 m`（< 位置容差 0.15 m）。
 - **任务三**：使用上游 `nav2_waypoint_follower` 的 `/follow_waypoints` 按序到达
   4 个路点；每点均在 0.15 m / 0.15 rad 内；超时样例（墙钟与仿真时钟）表现为取消后
   在失败位置停住、后续路点不执行；原生失败样例表现为 `aborted + missed=[1]`、
   后续不执行、停在失败位置，记录与实际一致
   （`results/task3/run.json`、`results/task3_timeout*/run.json`、`results/task3_failure/run.json`）。
-- **额外验证**：任意 yaw=90° 物理朝向误差 `0.030392 rad`（5.6 节，隔离参数）。
-- **配置一致性**：三项任务共用 `config/project.yaml` 与 `config/nav2_params.yaml`
-  （额外测试用生成式隔离参数，差异逐项写明）；统一复跑 run_id
-  `20261215T184814-16429`，manifest 哈希校验通过；耗时随主机负载波动。
+- **额外验证**：任意 yaw=90° 物理朝向误差 `0.144724 rad`（5.6 节，隔离旋转参数）。
+- **配置一致性**：三项任务与原生失败样例共用 `config/project.yaml` 与
+  `config/nav2_params.yaml`（仅额外 yaw 测试用生成式旋转隔离参数，差异逐项写明）；
+  统一复跑 run_id `20261215T194613-6222`，manifest 哈希校验通过；
+  耗时随主机负载波动。
 
 ---
 
@@ -724,8 +735,9 @@ verify 误差重算、URDF 裁剪、旋转参数生成），无需 ROS 即可运
    `error_basis` 字段，明确标注误差来源：`completion_pose`（完成/停稳位姿）或
    `best_sample`（仅当停稳位姿漂出容差时回退到容差内最近采样，不再隐式处理）。
 7. **路点误差裕度与控制器妥协**：最大路点位置误差本次
-   `0.1187 m`，距 0.15 m 容差裕度约
-   `0.0313 m`，偏贴边。控制器已相对上游降速
+   `0.1326 m`，距 0.15 m 容差裕度仅
+   `0.0174 m`，偏贴边；额外 yaw=90° 测试的朝向误差
+   `0.144724 rad` 距 0.15 rad 也只剩约 `0.0053 rad`。控制器已相对上游降速
    （线速度 ±2.5→±0.8 m/s、`min_approach_linear_velocity` 0.5→0.2、
    `approach_velocity_scaling_dist` 1.0→1.5）；试跑把
    `min_approach_linear_velocity` 再降到 0.12 会导致第 3 个路点 60 s 超时，
