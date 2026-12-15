@@ -9,9 +9,8 @@ if [ "${1:-}" != "--no-restart" ]; then
   docker stop smbu_sim >/dev/null 2>&1 || true
   sleep 2
   docker start smbu_sim >/dev/null
-  sleep 22
 fi
-for i in $(seq 1 45); do
+for i in $(seq 1 60); do
   sleep 2
   if docker exec smbu_sim timeout 3 ign topic -e -t /clock -n 1 2>/dev/null \
       | awk '/sec:/{ if ($2 + 0 >= 2) ok=1 } END { exit ok ? 0 : 1 }'; then

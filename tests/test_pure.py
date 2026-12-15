@@ -14,7 +14,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "setup"))
 
-import make_failure_params  # noqa: E402
 import make_rotation_params  # noqa: E402
 import nav_task  # noqa: E402
 import patch_sim  # noqa: E402
@@ -171,18 +170,6 @@ class TestRotationParams(unittest.TestCase):
     def test_make_rejects_missing_flag(self):
         with self.assertRaises(ValueError):
             make_rotation_params.make("nothing here")
-
-
-class TestFailureParams(unittest.TestCase):
-    def test_make_only_swaps_bt_xml(self):
-        src = (ROOT / "config/nav2_params.yaml").read_text(encoding="utf-8")
-        out = make_failure_params.make(src)
-        self.assertIn("navigate_w_replanning_only_if_goal_is_updated.xml", out)
-        self.assertIn("stop_on_failure: true", out)
-        body = "\n".join(out.splitlines()[3:])
-        self.assertEqual(body.replace(make_failure_params.NEW,
-                                      make_failure_params.OLD).strip(),
-                         src.strip())
 
 
 class TestManifestArtifacts(unittest.TestCase):

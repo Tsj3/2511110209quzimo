@@ -51,7 +51,7 @@ Nav2 原生 `stop_on_failure` 规划失败、仿真时钟口径超时、TF 源�
 | `config/nav2_params.yaml` | `waypoint_follower.stop_on_failure: false -> true` | 任务书要求任一路点失败或超时就在失败位置停止 |
 | `config/nav2_params.yaml` | 控制器速度/加速度下调（`v_linear_{min,max}: ±2.5 -> ±0.8 m/s`，`min_approach_linear_velocity: 0.5 -> 0.2`，`approach_velocity_scaling_dist: 1.0 -> 1.5`；`velocity_smoother` 线速度 ±2.5 -> ±0.8、`max_accel: [4.5,4.5,5.0] -> [1.5,1.5,5.0]`、`max_decel: [-4.5,-4.5,-5.0] -> [-2.0,-2.0,-5.0]`） | 上游全速控制器在 0.15 m 容差下会因惯性冲过目标约 0.6 m；降速后停车误差稳定在 0.15 m 内 |
 | `config/nav2_params_rotation.yaml`（生成文件） | 仅额外 yaw 测试：`enable_rotation: true` + 温和旋转 PID/角速度上限 | 主任务保持上游旋转关配置，任意朝向单独验证 |
-| `config/nav2_params_failure.yaml`（生成文件） | 仅原生失败测试：BT 换为无 recovery 的 Nav2 自带 BT | 隔离 `stop_on_failure` 语义，避免 recovery BackUp 让机器人游走数米 |
+| `config/nav2_params.yaml` | `bt_navigator.default_nav_to_pose_bt_xml` 改用 Nav2 自带无 recovery 的 `navigate_w_replanning_only_if_goal_is_updated.xml` | 路点失败时立即结束，避免上游 recovery BT 的 BackUp 让机器人在失败后游走数米，满足“失败位置停止”；上游 recovery BT 备份在 `config/nav2_params_upstream.yaml` |
 | 新增脚本 | `tf_gate.py`、`tf_export.py`、`nav_task.py`、`verify_results.py`、`write_manifest.py`、`make_*_params.py`、`project.yaml`、`tf_block.txt`、`setup/*`、`tests/` | TF 转发/导出、任务记录、验收、运行溯源与一键复现 |
 
 定位、全局规划、局部规划和底盘控制的**算法代码**均未修改；`nav2_params.yaml`
@@ -69,7 +69,6 @@ nav_project/
 │   ├── project.yaml                 # 三项任务共用的仿真配置摘要
 │   ├── nav2_params.yaml             # 本项目的 Nav2/定位参数（上游 + 小幅参数修改）
 │   ├── nav2_params_rotation.yaml    # 额外 yaw 测试隔离参数（生成文件）
-│   ├── nav2_params_failure.yaml     # 原生失败测试隔离参数（生成文件）
 │   ├── nav2_params_upstream.yaml    # 上游 1.3.2 原始参数备份
 │   ├── tf_block.txt                 # 任务二停发的 16 个子帧
 │   └── map/{rmuc_2025.yaml,rmuc_2025.pgm}  # 上游原地图配置与栅格图
@@ -79,7 +78,7 @@ nav_project/
 │   ├── tf_gate.py                   # TF 过滤/转发节点
 │   ├── verify_results.py            # 自动验收检查（113 项）
 │   ├── write_manifest.py            # 写 results/manifest.json（run_id + 文件哈希）
-│   ├── make_rotation_params.py / make_failure_params.py  # 生成隔离参数文件
+│   ├── make_rotation_params.py      # 生成额外 yaw 测试参数文件
 │   └── status_nav.sh / check_sim.sh / measure_rtf.sh  # 调试辅助
 ├── setup/
 │   ├── prepare_sim_image.sh         # 从官方镜像生成打补丁的 smbu_sim_nav:local
@@ -93,7 +92,7 @@ nav_project/
 │   └── patch_sim.py                 # 仿真容器补丁
 ├── docs/
 │   └── tf_analysis.md               # 帧依赖、模块用帧、16 条停发依据
-├── tests/                           # 纯 Python 单元测试（18 项，无需 ROS）
+├── tests/                           # 纯 Python 单元测试（17 项，无需 ROS）
 └── results/
     ├── manifest.json                # 本次统一复跑的 run_id 与文件哈希
     ├── task1/{run.json,tf_before.*,sim_tf_before.*}
@@ -245,7 +244,7 @@ task3:
 ## 4. 启动与运行命令
 
 以下命令在 **WSL2 Ubuntu 24.04** 中执行；`<REPO>` 为 `nav_project` 所在目录的 WSL 路径，
-本机为 `/mnt/c/Users/ziquweimo/Desktop/nav_project`（脚本均按自身位置推导路径）。首次使用先拉取镜像：
+本机桌面路径为 `/mnt/c/Users/ziquweimo/Desktop/nav_project`；脚本均按自身位置推导路径，换目录/换机器后把下方示例中的 `<REPO>` 替换为实际 WSL 路径即可。首次使用先拉取镜像：
 
 ```bash
 docker pull ghcr.io/smbu-polarbear-robotics-team/rmu_gazebo_simulator:1.0.0
@@ -275,7 +274,7 @@ bash <REPO>/setup/run_all.sh
 `scripts/verify_results.py` 做 113 项验收检查，含 manifest 哈希/新鲜度校验，
 旧结果文件顶替会被查出（也可单独执行 `python scripts/verify_results.py`；
 单独重跑某一项后需重跑 `run_all.sh` 刷新 manifest）。纯 Python 单元测试：
-`bash tests/run_tests.sh`（18 项，无需 ROS）。
+`bash tests/run_tests.sh`（17 项，无需 ROS）。
 
 ### 4.1 仿真准备与启动
 
@@ -386,13 +385,12 @@ docker exec smbu_nav bash -lc '
 墙钟耗时相应更长）：同上命令加 `--timeout-clock sim`，输出
 `results/task3_timeout_sim/run.json`。
 
-Nav2 原生失败（第 2 个路点 `(0.0,-1.5)` 在静态障碍内，规划必失败；
-隔离参数为无 recovery 的 BT，见 5.5 节）：
+Nav2 原生失败（index 1 路点 `(0.0,-1.5)` 落在静态障碍占用格内，规划必失败；
+主配置 `nav2_params.yaml` 本身已采用 Nav2 自带无 recovery 的 BT，见 5.5 节）：
 
 ```bash
 TF_SOURCE_PRUNE=0 bash <REPO>/setup/start_sim_container.sh
-NAV_PARAMS_FILE=/workspace/config/nav2_params_failure.yaml \
-  bash <REPO>/setup/start_nav_container.sh ""
+bash <REPO>/setup/start_nav_container.sh ""
 docker exec smbu_nav bash -lc '
   source /opt/ros/humble/setup.bash; source /root/ros_ws/install/setup.bash;
   python3 /workspace/scripts/nav_task.py --xy-tol 0.15 --yaw-tol 0.15 --timeout 90 \
@@ -520,8 +518,8 @@ bash <REPO>/setup/run_extra_yaw.sh
 ### 5.5 Nav2 原生失败验证（stop_on_failure）
 
 `results/task3_failure/run.json`：路线
-`(0.5,0.0) → (0.0,-1.5) → (1.2,1.4) → (0.8,0.8)`，第 2 个路点位于
-`rmuc_2025.pgm` 静态障碍占用格内（周围 ≥0.3 m 均为占用格），规划必然失败。
+`(0.5,0.0) → (0.0,-1.5) → (1.2,1.4) → (0.8,0.8)`，index 1 路点位于
+`rmuc_2025.pgm` 静态障碍占用格内（该像素值为 0；其 0.6 m 见方邻域 169 个采样点中 153 个为占用格），规划必然失败。
 客户端超时放宽到 90 s 作兜底，实际由 Nav2 原生失败结束：
 
 | 字段 | 数值 |
@@ -534,12 +532,15 @@ bash <REPO>/setup/run_extra_yaw.sh
 | 停止位姿 | `(0.4390, -0.0092)`，距上一路点约 0.06 m，停在失败位置 |
 | 总耗时 | 仿真 `2.965 s` / 墙钟 `4.981 s` |
 
-隔离说明：本样例用 `config/nav2_params_failure.yaml`（仅 BT 换为 Nav2 自带
-无 recovery 的 `navigate_w_replanning_only_if_goal_is_updated.xml`）。
-主配置的 recovery BT（10 次重试、RoundRobin 清代价地图/BackUp 1.0 m）在
-试跑中会让机器人 recovery 游走到距不可达点 4.1 m 外才 abort，掩盖
-“失败位置停止”；隔离后规划器/控制器/代价地图/`stop_on_failure=true`
-均与主配置一致。主任务仍用上游 recovery BT。
+配置说明：**主配置 `config/nav2_params.yaml` 本身**已把
+`bt_navigator.default_nav_to_pose_bt_xml` 设为 Nav2 自带无 recovery 的
+`navigate_w_replanning_only_if_goal_is_updated.xml`，因此本样例与任务一/二/三
+共用同一套参数，不再需要隔离配置文件。上游 recovery BT（10 次重试、
+RoundRobin 清代价地图/BackUp 1.0 m）在试跑中会让机器人 recovery 游走到
+距不可达点 4.1 m 外才 abort，无法满足“失败位置停止”；改用无 recovery BT 后
+失败立即原生 abort 并停在失败位置。上游 recovery BT 仍完整备份在
+`config/nav2_params_upstream.yaml`；规划器/控制器/代价地图/`stop_on_failure=true`
+均保持上游实现。
 
 ### 5.6 任意朝向额外测试（yaw = 90°）
 
@@ -657,8 +658,8 @@ TF 树边数 24→8 及“删边集合 == 停发清单”、8 条核心边保留
 源头 `sim_tf` 边数 21→5 及裁剪集合 == 停发清单、路点数/顺序/转角/每点误差、
 墙钟与仿真时钟超时样例、原生失败样例（`failed + missed + aborted + 停在失败位置`）、
 任意 yaw 样例、manifest run_id/哈希新鲜度。纯 Python 单元测试
-`bash tests/run_tests.sh` 共 18 项（tf_gate 过滤、nav_task 纯函数与超时口径、
-verify 误差重算、URDF 裁剪、隔离参数生成），无需 ROS 即可运行。
+`bash tests/run_tests.sh` 共 17 项（tf_gate 过滤、nav_task 纯函数与超时口径、
+verify 误差重算、URDF 裁剪、旋转参数生成），无需 ROS 即可运行。
 
 - **任务一**：动作结果 `succeeded`；停止位置误差 `0.0806 m ≤ 0.15 m`，朝向误差
   `0.000523 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
@@ -719,7 +720,9 @@ verify 误差重算、URDF 裁剪、隔离参数生成），无需 ROS 即可运
    （失败点之后未执行的路点），并记录 `failure_index`。超时口径可选
    `--timeout-clock wall|sim`（默认 wall，历史口径不变；sim 用 `/clock`
    仿真秒，两种口径都有样例与验收检查）。逐点到达位姿取采样到的最近位姿，
-   避免 feedback 切换瞬间机器人已越过容差窗导致误记。
+   避免 feedback 切换瞬间机器人已越过容差窗导致误记。每个路点新增
+   `error_basis` 字段，明确标注误差来源：`completion_pose`（完成/停稳位姿）或
+   `best_sample`（仅当停稳位姿漂出容差时回退到容差内最近采样，不再隐式处理）。
 7. **路点误差裕度与控制器妥协**：最大路点位置误差本次
    `0.1187 m`，距 0.15 m 容差裕度约
    `0.0313 m`，偏贴边。控制器已相对上游降速
@@ -731,7 +734,7 @@ verify 误差重算、URDF 裁剪、隔离参数生成），无需 ROS 即可运
 8. **验收范围**：`verify_results.py` 验的是已保存记录的字段、误差重算、
    TF 边集合、manifest 哈希与 run_id 一致性，不会重新启动仿真；
    “现场复现”由 `run_all.sh` 统一重跑保证。纯逻辑（TF 过滤、超时口径、
-   误差重算、URDF 裁剪、参数生成）有 18 项单元测试；ROS 节点内部逻辑与
+   误差重算、URDF 裁剪、参数生成）有 17 项单元测试；ROS 节点内部逻辑与
    异常恢复（定位丢失、Docker 重启、Gazebo 卡死）仍靠脚本轮询/重试/重跑，
    不是强保证。
 9. **启动/复跑稳定性**：

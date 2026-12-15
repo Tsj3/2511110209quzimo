@@ -375,6 +375,7 @@ class NavTask(Node):
                 "elapsed_sim_s": None,
                 "elapsed_wall_s": None,
                 "arrival_pose": None,
+                "error_basis": None,
             }
             for i in range(n)
         ]
@@ -404,16 +405,23 @@ class NavTask(Node):
             state["best_pose"] = None
             state["best_pe"] = None
 
-        def finalize_point(idx, now_sim, now_wall, pose):
+        def finalize_point(idx, now_sim, now_wall, pose, basis=None):
             if idx is None or idx < 0 or idx >= n or idx not in state["entered"]:
                 return
             if pose is None:
                 # Prefer the closest sampled pose: by the time feedback
                 # switches, the robot may already have moved past the
                 # tolerance window toward the next waypoint.
-                pose = state["best_pose"] or state["last_pose"]
+                if state["best_pose"] is not None:
+                    pose = state["best_pose"]
+                    basis = "best_sample"
+                else:
+                    pose = state["last_pose"]
+                    basis = "completion_pose"
             if pose is None:
                 return
+            if basis is None:
+                basis = "completion_pose"
             pe, ye = self.pose_error(
                 waypoints[idx]["x"], waypoints[idx]["y"], waypoints[idx]["yaw"], pose
             )
@@ -428,6 +436,7 @@ class NavTask(Node):
                     "elapsed_sim_s": now_sim - state["wp_start_sim"],
                     "elapsed_wall_s": now_wall - state["wp_start_wall"],
                     "arrival_pose": pose,
+                    "error_basis": basis,
                 }
             )
 
@@ -523,7 +532,7 @@ class NavTask(Node):
             fpe, fye = self.pose_error(waypoints[cur]["x"], waypoints[cur]["y"],
                                        waypoints[cur]["yaw"], final)
             if bpe <= xy_tol and abs(bye) <= yaw_tol and (fpe > xy_tol or abs(fye) > yaw_tol):
-                finalize_point(cur, sim_end, wall_end, state["best_pose"])
+                finalize_point(cur, sim_end, wall_end, state["best_pose"], basis="best_sample")
             else:
                 finalize_point(cur, sim_end, wall_end, final)
         else:

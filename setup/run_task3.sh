@@ -6,9 +6,11 @@ set -euo pipefail
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export NAV_RUN_ID="${NAV_RUN_ID:-$(date +%Y%m%dT%H%M%S)-$$}"
 ROUTE="0.5,0.0,0.0;1.5,0.2,0.0;1.2,1.4,0.0;0.8,0.8,0.0"
-# Waypoint 1 (0.0,-1.5) is inside a static obstacle on rmuc_2025.pgm
-# (occupied cell, >=0.3 m of occupied cells around it): planning must fail
-# natively, stop_on_failure=true ends the route there.
+# Waypoint index 1 (0.0,-1.5) lies on an occupied cell of rmuc_2025.pgm
+# (value 0; 153/169 samples in its 0.6 m square neighbourhood are occupied):
+# planning fails natively and stop_on_failure=true ends the route there.
+# The main nav2_params.yaml itself uses Nav2's stock no-recovery BT, so no
+# isolated parameter file is needed.
 FAIL_ROUTE="0.5,0.0,0.0;0.0,-1.5,0.0;1.2,1.4,0.0;0.8,0.8,0.0"
 
 run_route() {
@@ -40,10 +42,9 @@ fresh_stack
 run_route 2.0 sim "$ROUTE" /workspace/results/task3_timeout_sim/run.json /tmp/task3_timeout_sim.log
 
 echo "=== Task 3: Nav2 native failure test (unreachable waypoint, stop_on_failure) ==="
-# Isolated params: BT without recovery actions (see make_failure_params.py)
+# Main config uses the stock no-recovery BT (config/nav2_params.yaml).
 TF_SOURCE_PRUNE=0 bash "$PROJECT/setup/start_sim_container.sh"
-NAV_PARAMS_FILE=/workspace/config/nav2_params_failure.yaml \
-  bash "$PROJECT/setup/start_nav_container.sh" ""
+bash "$PROJECT/setup/start_nav_container.sh" ""
 run_route 90 wall "$FAIL_ROUTE" /workspace/results/task3_failure/run.json /tmp/task3_failure.log
 
 echo "=== Task 3 done ==="
