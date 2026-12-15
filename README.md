@@ -10,7 +10,7 @@
 Nav2 原生 `stop_on_failure` 规划失败、仿真时钟口径超时、TF 源头停发证据
 （`sim_tf` 边数）。三项任务与额外测试由最终版脚本在同一次 `run_all.sh`
 中统一复跑（`NAV_RUN_ID` 见 `results/manifest.json`），`verify_results.py`
-共 113 项检查全部通过。
+共 115 项检查全部通过。
 
 定位、全局规划、局部规划和底盘控制全部直接使用上游模块：`point_lio`、
 `small_gicp_relocalization`、`terrain_analysis`、`terrain_analysis_ext`、
@@ -76,7 +76,7 @@ nav_project/
 │   ├── nav_task.py                  # 任务一/二单点、任务三路点运行与记录
 │   ├── tf_export.py                 # TF 树导出（txt/json/dot，自动等待静态 TF）
 │   ├── tf_gate.py                   # TF 过滤/转发节点
-│   ├── verify_results.py            # 自动验收检查（113 项）
+│   ├── verify_results.py            # 自动验收检查（115 项）
 │   ├── write_manifest.py            # 写 results/manifest.json（run_id + 文件哈希）
 │   ├── make_rotation_params.py      # 生成额外 yaw 测试参数文件
 │   └── status_nav.sh / check_sim.sh / measure_rtf.sh  # 调试辅助
@@ -92,7 +92,7 @@ nav_project/
 │   └── patch_sim.py                 # 仿真容器补丁
 ├── docs/
 │   └── tf_analysis.md               # 帧依赖、模块用帧、16 条停发依据
-├── tests/                           # 纯 Python 单元测试（17 项，无需 ROS）
+├── tests/                           # 纯 Python 单元测试（18 项，无需 ROS）
 └── results/
     ├── manifest.json                # 本次统一复跑的 run_id 与文件哈希
     ├── task1/{run.json,tf_before.*,sim_tf_before.*}
@@ -271,10 +271,10 @@ bash <REPO>/setup/run_all.sh
 脚本会把运行记录写入 `results/`，每个 `run.json` 带 `meta`（开始时间、
 `run_id`、`nav_task.py` 哈希、超时口径）；`run_all.sh` 结束后写
 `results/manifest.json`（run_id + 全部结果文件 SHA-256）并自动运行
-`scripts/verify_results.py` 做 113 项验收检查，含 manifest 哈希/新鲜度校验，
+`scripts/verify_results.py` 做 115 项验收检查，含 manifest 哈希/新鲜度校验，
 旧结果文件顶替会被查出（也可单独执行 `python scripts/verify_results.py`；
 单独重跑某一项后需重跑 `run_all.sh` 刷新 manifest）。纯 Python 单元测试：
-`bash tests/run_tests.sh`（17 项，无需 ROS）。
+`bash tests/run_tests.sh`（18 项，无需 ROS）。
 
 ### 4.1 仿真准备与启动
 
@@ -411,7 +411,7 @@ bash <REPO>/setup/run_extra_yaw.sh
 以下数字来自最终版脚本的一次统一复跑：`bash setup/run_all.sh`，
 `NAV_RUN_ID=20261215T194613-6222`，完成于 2026-12-15T11:50:44.189410+00:00（UTC），
 `results/manifest.json` 记录了每个结果文件的 SHA-256 与 `nav_task.py` 哈希；
-每个 `run.json` 的 `meta.run_id` 与之一致。`verify_results.py` 113 项全 PASS。
+每个 `run.json` 的 `meta.run_id` 与之一致。`verify_results.py` 115 项全 PASS。
 
 ### 5.1 任务一：单点导航
 
@@ -581,8 +581,9 @@ RoundRobin 清代价地图/BackUp 1.0 m）在试跑中会让机器人 recovery �
 `results/manifest.json` 记录 run_id、完成时间、git commit（复跑时
 工作树的 HEAD）与全部结果文件（含 TF 的 txt/dot/json）SHA-256。
 本次统一复跑的 `git_commit = 2ae7682` 是生成结果时的**代码提交**；结果文件
-随后作为单独提交写入仓库，因此最终 `HEAD` 会领先于它一个仅含 `results/` 的
-commit，`manifest.git_commit` 是最终 HEAD 的祖先而不是相等。`verify_results.py`
+随后作为单独提交写入仓库，因此最终 `HEAD` 会领先于它若干仅涉及 `results/`、
+README 与测试/验收脚本的 commit，`manifest.git_commit` 是最终 HEAD 的祖先
+而不是相等。`verify_results.py`
 检查各记录 run_id 与 manifest 一致、各文件 SHA-256 未变以及 `nav_task.py` 哈希
 匹配，不要求 `manifest.git_commit == HEAD`；单独重跑某项后旧 manifest 会校验
 失败，须重跑 `run_all.sh`。
@@ -663,13 +664,14 @@ commit，`manifest.git_commit` 是最终 HEAD 的祖先而不是相等。`verify
 ## 7. 验收对照
 
 自动化验收：`python scripts/verify_results.py`（`run_all.sh` 末尾会自动执行），
-当前共 **113 项检查全部 PASS**，覆盖：单点动作/误差/耗时字段与由位姿重算的一致性、
+当前共 **115 项检查全部 PASS**，覆盖：单点动作/误差/耗时字段与由位姿重算的一致性、
 TF 树边数 24→8 及“删边集合 == 停发清单”、8 条核心边保留、静态边存在、
 源头 `sim_tf` 边数 21→5 及裁剪集合 == 停发清单、路点数/顺序/转角/每点误差、
 墙钟与仿真时钟超时样例、原生失败样例（`failed + missed + aborted + 停在失败位置`）、
-任意 yaw 样例、manifest run_id/哈希新鲜度。纯 Python 单元测试
-`bash tests/run_tests.sh` 共 17 项（tf_gate 过滤、nav_task 纯函数与超时口径、
-verify 误差重算、URDF 裁剪、旋转参数生成），无需 ROS 即可运行。
+任意 yaw 样例、manifest run_id/哈希新鲜度、每个成功路点的 `error_basis` 标注、
+以及 README 与 manifest run_id/关键结果数字的同步校验。纯 Python 单元测试
+`bash tests/run_tests.sh` 共 18 项（tf_gate 过滤、nav_task 纯函数与超时口径、
+verify 误差重算、URDF 裁剪、旋转参数生成、manifest 路径 POSIX 回归），无需 ROS 即可运行。
 
 - **任务一**：动作结果 `succeeded`；停止位置误差 `0.0831 m ≤ 0.15 m`，朝向误差
   `0.000401 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
@@ -746,7 +748,7 @@ verify 误差重算、URDF 裁剪、旋转参数生成），无需 ROS 即可运
 8. **验收范围**：`verify_results.py` 验的是已保存记录的字段、误差重算、
    TF 边集合、manifest 哈希与 run_id 一致性，不会重新启动仿真；
    “现场复现”由 `run_all.sh` 统一重跑保证。纯逻辑（TF 过滤、超时口径、
-   误差重算、URDF 裁剪、参数生成）有 17 项单元测试；ROS 节点内部逻辑与
+   误差重算、URDF 裁剪、参数生成）有 18 项单元测试；ROS 节点内部逻辑与
    异常恢复（定位丢失、Docker 重启、Gazebo 卡死）仍靠脚本轮询/重试/重跑，
    不是强保证。
 9. **启动/复跑稳定性**：

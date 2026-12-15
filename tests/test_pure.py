@@ -182,6 +182,11 @@ class TestManifestArtifacts(unittest.TestCase):
             self.assertIn(rel, arts)
         self.assertNotIn("manifest.json", arts)
 
+    def test_artifacts_use_posix_paths(self):
+        # Regression test for Windows: manifest keys must always use "/".
+        for rel in write_manifest.artifacts():
+            self.assertNotIn("\\", rel)
+
 
 if __name__ == "__main__":
     unittest.main()

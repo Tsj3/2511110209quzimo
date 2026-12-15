@@ -298,6 +298,25 @@ def main():
         c.check(f"manifest: {rel} hash matches (not stale/substituted)",
                 path.exists() and sha256_file(path) == digest, rel)
 
+    # ---------- Documentation / field consistency ----------
+    c.check("task3: successful waypoints record error_basis",
+            all(r["result"] != "success"
+                or r.get("error_basis") in ("completion_pose", "best_sample")
+                for r in recs),
+            str([r.get("error_basis") for r in recs]))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    max_wp_pe = max(r["position_error_m"] for r in recs)
+    tokens = {
+        "run_id": str(run_id),
+        "task1 position_error_m": f"{t1['position_error_m']:.4f}",
+        "task2 position_error_m": f"{t2['position_error_m']:.4f}",
+        "task3 max position_error_m": f"{max_wp_pe:.4f}",
+        "extra_yaw heading_error_rad": f"{ey['heading_error_rad']:.6f}",
+    }
+    missing = [name for name, token in tokens.items() if token not in readme]
+    c.check("README matches manifest run_id and key result numbers",
+            not missing, f"missing={missing}")
+
     print(f"\nSummary: {c.passed} checks passed" + ("" if c.ok else " — SOME CHECKS FAILED"))
     return 0 if c.ok else 1
 
