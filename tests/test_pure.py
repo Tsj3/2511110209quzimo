@@ -185,10 +185,6 @@ class TestFailureParams(unittest.TestCase):
                          src.strip())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestManifestArtifacts(unittest.TestCase):
     def test_artifacts_cover_all_result_files(self):
         arts = write_manifest.artifacts()
@@ -198,3 +194,7 @@ class TestManifestArtifacts(unittest.TestCase):
                     "extra_yaw/run.json"):
             self.assertIn(rel, arts)
         self.assertNotIn("manifest.json", arts)
+
+
+if __name__ == "__main__":
+    unittest.main()

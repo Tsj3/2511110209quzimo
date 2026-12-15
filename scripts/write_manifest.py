@@ -23,7 +23,7 @@ RESULTS = ROOT / "results"
 # substituted after the unified run.
 def artifacts():
     return sorted(
-        str(path.relative_to(RESULTS))
+        path.relative_to(RESULTS).as_posix()
         for path in RESULTS.rglob("*")
         if path.is_file() and path.name != "manifest.json"
     )

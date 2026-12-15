@@ -281,7 +281,7 @@ def main():
         c.check(f"manifest: {label} run_id matches manifest",
                 meta.get("run_id") == run_id, str(meta.get("run_id")))
     expected_files = {
-        str(path.relative_to(RESULTS))
+        path.relative_to(RESULTS).as_posix()
         for path in RESULTS.rglob("*")
         if path.is_file() and path.name != "manifest.json"
     }
