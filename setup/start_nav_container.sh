@@ -7,7 +7,8 @@ PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="ghcr.io/smbu-polarbear-robotics-team/pb2025_sentry_nav:1.3.2"
 docker rm -f smbu_nav >/dev/null 2>&1 || true
 docker run -d --name smbu_nav --restart unless-stopped --network host --ipc host \
-  -v "$PROJECT:/workspace" -e TF_BLOCK="$BLOCK" "$IMAGE" \
+  -v "$PROJECT:/workspace" -e TF_BLOCK="$BLOCK" \
+  -e NAV_PARAMS_FILE="${NAV_PARAMS_FILE:-/workspace/config/nav2_params.yaml}" "$IMAGE" \
   bash /workspace/setup/start_nav.sh >/dev/null
 for i in $(seq 1 45); do
   sleep 2

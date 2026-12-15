@@ -16,8 +16,9 @@ navigation:
   goal_frame: map                          # 目标点坐标系（三项任务相同）
   position_tolerance_m: 0.15               # nav2 controller_server SimpleGoalChecker.xy_goal_tolerance
   heading_tolerance_rad: 0.15              # 本项目收紧后的 yaw_goal_tolerance（上游 6.28 rad 关闭了朝向约束）
-  single_point_timeout_s: 60.0             # 单点超时（墙钟秒）
-  waypoint_timeout_s: 60.0                 # 每个路点的超时（墙钟秒）
+  single_point_timeout_s: 60.0             # 单点超时（默认墙钟秒；--timeout-clock sim 时为仿真秒）
+  waypoint_timeout_s: 60.0                 # 每个路点的超时（同上口径）
+  timeout_clock: wall                      # wall=墙钟（默认）；sim=ROS /clock 仿真时间，见 README
   waypoint_pause_ms: 200                   # Nav2 waypoint_follower WaitAtWaypoint 参数（上游原值）
   stop_on_failure: true                    # 上游 1.3.2 为 false；任务要求失败即停
 
@@ -30,3 +31,13 @@ task3:
     - {x: 1.5, y: 0.2, yaw: 0.0}           # 向前
     - {x: 1.2, y: 1.4, yaw: 0.0}           # 第一次转弯（向右上）
     - {x: 0.8, y: 0.8, yaw: 0.0}           # 第二次转弯（折返左下）
+
+extra_tests:
+  extra_yaw:
+    goal: {x: 1.5, y: 0.0, yaw: 1.5708}    # 任意朝向 90 度，旋转隔离参数 config/nav2_params_rotation.yaml
+  task3_failure:
+    waypoints:                             # 第 2 点在静态障碍内，验证 Nav2 原生 stop_on_failure
+      - {x: 0.5, y: 0.0, yaw: 0.0}
+      - {x: 0.0, y: -1.5, yaw: 0.0}        # rmuc_2025.pgm 占用格，规划必失败
+      - {x: 1.2, y: 1.4, yaw: 0.0}
+      - {x: 0.8, y: 0.8, yaw: 0.0}

@@ -13,32 +13,39 @@
     "timeout_s": 60.0
   },
   "initial_pose": {
-    "x": 0.004151930752429706,
-    "y": -0.011503408097963914,
-    "z": 0.0014557559233974845,
-    "yaw": 0.0006051787989239576,
-    "yaw_deg": 0.03467419102913906,
-    "stamp_s": 9.050000099,
+    "x": 0.008296098781339795,
+    "y": -0.011524070292691218,
+    "z": 0.0011725008335894166,
+    "yaw": 0.0007378508743691019,
+    "yaw_deg": 0.04227574101138707,
+    "stamp_s": 5.650000099,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 1.4163501077124985,
-    "y": -0.010747676085270667,
-    "z": 0.005579066282695777,
-    "yaw": 0.00041184967391897753,
-    "yaw_deg": 0.023597248109396587,
-    "stamp_s": 13.050000099,
+    "x": 1.4137836934008192,
+    "y": -0.016560703735025765,
+    "z": 0.007492510306270378,
+    "yaw": 0.004592885763461664,
+    "yaw_deg": 0.2631529700320743,
+    "stamp_s": 14.500000099,
     "frame": "base_footprint"
   },
-  "position_error_m": 0.08433751846565386,
-  "heading_error_rad": 0.00041184967391897753,
-  "heading_error_deg": 0.023597248109396587,
-  "elapsed_sim_s": 3.5039999999999996,
-  "elapsed_wall_s": 6.4925824890000285,
+  "position_error_m": 0.08779241671011934,
+  "heading_error_rad": 0.004592885763461664,
+  "heading_error_deg": 0.2631529700320743,
+  "elapsed_sim_s": 8.392,
+  "elapsed_wall_s": 14.162246556000127,
   "action_accepted": true,
   "action_status": "succeeded",
   "action_succeeded": true,
   "timed_out": false,
+  "early_stopped_on_tolerance": false,
   "within_tolerance": true,
-  "result": "success"
+  "result": "success",
+  "meta": {
+    "started_at": "2026-12-15T09:54:15.039452+00:00",
+    "run_id": "20261215T175330-17776",
+    "nav_task_sha256": "6a7e797eefece463fe19331c9b0d26a253272b10ecb7d1f9964710884cb0dd08",
+    "timeout_clock": "wall"
+  }
 }

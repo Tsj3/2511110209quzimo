@@ -1,0 +1,25 @@
+digraph tf_tree {
+  rankdir=LR;
+  node [shape=box];
+  "armor_support_frame_0" -> "armor_0" style=dashed;
+  "armor_support_frame_1" -> "armor_1" style=dashed;
+  "armor_support_frame_2" -> "armor_2" style=dashed;
+  "armor_support_frame_3" -> "armor_3" style=dashed;
+  "base_footprint" -> "chassis" style=dashed;
+  "chassis" -> "armor_support_frame_0" style=dashed;
+  "chassis" -> "armor_support_frame_1" style=dashed;
+  "chassis" -> "armor_support_frame_2" style=dashed;
+  "chassis" -> "armor_support_frame_3" style=dashed;
+  "chassis" -> "front_left_wheel";
+  "chassis" -> "front_mid360" style=dashed;
+  "chassis" -> "front_right_wheel";
+  "chassis" -> "front_rplidar_a2" style=dashed;
+  "chassis" -> "gimbal_yaw_odom";
+  "chassis" -> "light_indicator" style=dashed;
+  "chassis" -> "rear_left_wheel";
+  "chassis" -> "rear_right_wheel";
+  "gimbal_pitch" -> "speed_monitor" style=dashed;
+  "gimbal_pitch_odom" -> "gimbal_yaw";
+  "gimbal_yaw" -> "gimbal_pitch";
+  "gimbal_yaw_odom" -> "gimbal_pitch_odom" style=dashed;
+}

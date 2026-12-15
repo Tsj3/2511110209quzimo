@@ -8,4 +8,4 @@ GATE_PID=$!
 trap 'kill $GATE_PID 2>/dev/null || true' EXIT
 ros2 launch pb2025_nav_bringup rm_navigation_simulation_launch.py \
   world:=rmuc_2025 slam:=False use_rviz:=False \
-  params_file:=/workspace/config/nav2_params.yaml > /tmp/nav.log 2>&1
+  params_file:="${NAV_PARAMS_FILE:-/workspace/config/nav2_params.yaml}" > /tmp/nav.log 2>&1

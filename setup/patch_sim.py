@@ -13,7 +13,52 @@ Changes (all documented in README "相对上游的改动范围"):
   4. Remap robot_state_publisher TF to <ns>/sim_tf and <ns>/sim_tf_static so
      tf_gate.py can stop non-core transforms before they reach Nav2.
   5. Do not start the 1v1 referee system (not part of navigation).
+  6. Optional TF source pruning (task 2): when the sim container is started
+     with TF_SOURCE_PRUNE=1, spawn_robots.launch.py prunes the
+     robot_description handed to robot_state_publisher down to the core
+     links, so the 16 non-core transforms are never published on
+     sim_tf/sim_tf_static at all. The SDF string used to spawn the robot
+     in Gazebo is untouched (physics/sensors/controllers see the full
+     robot); only the RSP-only URDF derived from it is pruned. With
+     TF_SOURCE_PRUNE unset/0 the full description is published (task 1
+     baseline).
 """
+
+# Code injected into spawn_robots.launch.py (kept as a literal so the
+# patched launch file is self-contained).
+PRUNE_FN = '''
+
+# --- nav_project patch: TF source pruning (see setup/patch_sim.py) ---
+TF_PRUNE_CHILDREN = {
+    "armor_support_frame_0", "armor_support_frame_1",
+    "armor_support_frame_2", "armor_support_frame_3",
+    "armor_0", "armor_1", "armor_2", "armor_3",
+    "front_left_wheel", "front_right_wheel",
+    "rear_left_wheel", "rear_right_wheel",
+    "front_rplidar_a2", "light_indicator",
+    "gimbal_pitch", "speed_monitor",
+}
+
+
+def prune_robot_description(urdf_xml):
+    """Drop non-core links/joints from the RSP-only URDF.
+
+    The Gazebo spawn uses the original SDF string, so physics, sensors
+    and controllers are unaffected; robot_state_publisher simply never
+    publishes the 16 non-core transforms."""
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(urdf_xml)
+    for elem in list(root):
+        if elem.tag == "link" and elem.get("name") in TF_PRUNE_CHILDREN:
+            root.remove(elem)
+        elif elem.tag == "joint":
+            child = elem.find("child")
+            if child is not None and child.get("link") in TF_PRUNE_CHILDREN:
+                root.remove(elem)
+    return ET.tostring(root, encoding="unicode")
+
+'''
 import re
 
 WORLD = "/root/ros_ws/src/rmu_gazebo_simulator/rmu_gazebo_simulator/config/gz_world.yaml"
@@ -60,7 +105,22 @@ def main():
     new = 'remappings = [("/tf", "sim_tf"), ("/tf_static", "sim_tf_static")]'
     if old not in t:
         raise RuntimeError("TF remapping line not found")
-    open(SPAWN, "w").write(t.replace(old, new))
+    t = t.replace(old, new)
+
+    anchor = "def generate_launch_description():"
+    if anchor not in t or "prune_robot_description" in t:
+        raise RuntimeError("spawn launch anchor not found / already patched")
+    t = t.replace(anchor, PRUNE_FN + anchor, 1)
+    old_urdf = "        robot_urdf_xml = urdf_generator.to_string()"
+    new_urdf = (
+        old_urdf
+        + '\n        if os.environ.get("TF_SOURCE_PRUNE") == "1":'
+        + "\n            robot_urdf_xml = prune_robot_description(robot_urdf_xml)"
+    )
+    if old_urdf not in t:
+        raise RuntimeError("urdf generation line not found")
+    t = t.replace(old_urdf, new_urdf, 1)
+    open(SPAWN, "w").write(t)
 
     u = open(BRINGUP).read()
     u = u.replace("    ld.add_action(referee_system_launch)\n", "")

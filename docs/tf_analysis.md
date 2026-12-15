@@ -2,11 +2,14 @@
 
 导出文件：
 
-- 修改前：`results/task1/tf_before.txt`（24 条变换，同时有 `.dot` / `.json`）
-- 修改后：`results/task2/tf_after.txt`（8 条变换，同时有 `.dot` / `.json`）
+- 修改前：`results/task1/tf_before.txt`（导航 TF 24 条变换，同时有 `.dot` / `.json`）；
+  仿真源头 `results/task1/sim_tf_before.txt`（`sim_tf`/`sim_tf_static`，21 条 RSP 边）
+- 修改后：`results/task2/tf_after.txt`（导航 TF 8 条变换）；
+  仿真源头 `results/task2/sim_tf_after.txt`（`sim_tf` 只剩 5 条核心 RSP 边）
 
 导出工具：`scripts/tf_export.py`，订阅 `/red_standard_robot1/tf` 与
-`/red_standard_robot1/tf_static`，保存每条边的最新平移/旋转并生成树。
+`/red_standard_robot1/tf_static`（源头证据则订阅 `sim_tf`/`sim_tf_static`），
+保存每条边的最新平移/旋转并生成树。
 
 ## 1. 导航实际查询的坐标系
 
@@ -44,9 +47,15 @@
 
 ## 3. 停发的 16 条非核心变换及逐条依据
 
-停发方式：仿真侧 `robot_state_publisher` 的 TF 重映射到 `sim_tf` / `sim_tf_static`，
-`scripts/tf_gate.py` 按子帧名过滤后，才转发到导航使用的 `tf` / `tf_static`。
-任务二启动时 `TF_BLOCK` 为 `config/tf_block.txt` 的内容。
+停发方式（源头停发）：`spawn_robots.launch.py` 中 Gazebo spawn 使用原始 SDF
+字符串，`robot_state_publisher` 使用由 SDF 派生的 URDF。任务二以
+`TF_SOURCE_PRUNE=1` 启动仿真容器时，`setup/patch_sim.py` 注入的
+`prune_robot_description()` 会把下表 16 个子帧对应的 link/joint 从 RSP 专用
+URDF 中删除，RSP 从源头就不再发布这 16 条变换（`sim_tf` 由 21 条降为 5 条，
+见 `results/task2/sim_tf_after.txt`）；Gazebo 物理、传感器与控制器仍看到完整
+机器人。`scripts/tf_gate.py` 在任务二只做 `sim_tf -> tf` 话题转发（空 block
+列表），其过滤功能保留为对照/兜底路径。导航 TF 8 条 = RSP 核心 5 条 +
+`map->odom` + `odom->base_footprint` + `gimbal_yaw->gimbal_yaw_fake`。
 
 | 序号 | 停发的变换（父 -> 子） | 依据 |
 | --- | --- | --- |
@@ -67,9 +76,10 @@
 | 15 | `gimbal_yaw -> gimbal_pitch` | 云台俯仰关节；导航只使用 `gimbal_yaw` / `gimbal_yaw_fake`，相机传感器已在本仿真配置中关闭，无相机/云台俯仰消费方 |
 | 16 | `gimbal_pitch -> speed_monitor` | 速度监测灯条，仅可视化，且其父帧 `gimbal_pitch` 已停发 |
 
-修改后的 TF 树恰好只包含第 2 节的 8 条变换，与上表 16 条停发项一致：
-`24 - 16 = 8`，无遗漏、无误停。使用同一目标点复跑任务一，结果见
-`results/task2/run.json`（成功，位置误差 0.0769 m，朝向误差 0.000563 rad）。
+修改后的导航 TF 树恰好只包含第 2 节的 8 条变换，仿真源头 `sim_tf` 只剩
+5 条核心 RSP 边，与上表 16 条停发项一致：`24 - 16 = 8`、`21 - 16 = 5`，
+无遗漏、无误停。使用同一目标点复跑任务一，结果见 `results/task2/run.json`
+（具体数字以 README 第 5.2 节的最新统一复跑记录为准）。
 
 ## 4. 未出现在本树中的上游非核心帧
 

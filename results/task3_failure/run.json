@@ -1,0 +1,136 @@
+{
+  "task": "waypoints",
+  "frame": "map",
+  "robot_frame": "base_footprint",
+  "goals": [
+    {
+      "x": 0.5,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "x": 0.0,
+      "y": -1.5,
+      "yaw": 0.0
+    },
+    {
+      "x": 1.2,
+      "y": 1.4,
+      "yaw": 0.0
+    },
+    {
+      "x": 0.8,
+      "y": 0.8,
+      "yaw": 0.0
+    }
+  ],
+  "tolerances": {
+    "xy_m": 0.15,
+    "yaw_rad": 0.15,
+    "timeout_s_per_waypoint": 90.0
+  },
+  "initial_pose": {
+    "x": -0.008790946298795146,
+    "y": -0.013013512734977703,
+    "z": 0.0006183608261846879,
+    "yaw": 0.0007551588151103932,
+    "yaw_deg": 0.043267412967925585,
+    "stamp_s": 1.150000099,
+    "frame": "base_footprint"
+  },
+  "final_pose": {
+    "x": 0.4340186317566617,
+    "y": -0.010565581779435713,
+    "z": 0.020557009215365907,
+    "yaw": -0.001165461557399441,
+    "yaw_deg": -0.06677602842373191,
+    "stamp_s": 4.450000099,
+    "frame": "base_footprint"
+  },
+  "waypoints": [
+    {
+      "index": 0,
+      "goal": {
+        "x": 0.5,
+        "y": 0.0,
+        "yaw": 0.0
+      },
+      "result": "success",
+      "position_error_m": 0.07907652772562133,
+      "heading_error_rad": -0.0009076720728997206,
+      "heading_error_deg": -0.05200577895904478,
+      "elapsed_sim_s": 2.565,
+      "elapsed_wall_s": 4.393808580000041,
+      "arrival_pose": {
+        "x": 0.4214347770349903,
+        "y": -0.008977916105604666,
+        "z": -0.0039029446070416585,
+        "yaw": -0.0009076720728997206,
+        "yaw_deg": -0.05200577895904478,
+        "stamp_s": 3.700000099,
+        "frame": "base_footprint"
+      }
+    },
+    {
+      "index": 1,
+      "goal": {
+        "x": 0.0,
+        "y": -1.5,
+        "yaw": 0.0
+      },
+      "result": "failed",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    },
+    {
+      "index": 2,
+      "goal": {
+        "x": 1.2,
+        "y": 1.4,
+        "yaw": 0.0
+      },
+      "result": "not_attempted",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    },
+    {
+      "index": 3,
+      "goal": {
+        "x": 0.8,
+        "y": 0.8,
+        "yaw": 0.0
+      },
+      "result": "not_attempted",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    }
+  ],
+  "action_status": "aborted",
+  "missed_waypoints": [
+    1
+  ],
+  "timed_out_index": null,
+  "failure_index": 1,
+  "elapsed_sim_s": 2.7199999999999998,
+  "elapsed_wall_s": 4.695583711000154,
+  "all_success": false,
+  "result": "failed",
+  "meta": {
+    "started_at": "2026-12-15T09:57:15.151307+00:00",
+    "run_id": "20261215T175330-17776",
+    "nav_task_sha256": "6a7e797eefece463fe19331c9b0d26a253272b10ecb7d1f9964710884cb0dd08",
+    "timeout_clock": "wall"
+  }
+}

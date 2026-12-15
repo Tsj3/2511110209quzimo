@@ -13,10 +13,34 @@ Usage:
 import argparse
 import sys
 
-import rclpy
-from rclpy.node import Node
-from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
-from tf2_msgs.msg import TFMessage
+try:
+    import rclpy
+    from rclpy.node import Node
+    from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
+    from tf2_msgs.msg import TFMessage
+except ImportError:  # pure helpers stay importable for unit tests without ROS
+    rclpy = None
+    Node = object
+
+
+def parse_block(text):
+    """Parse a comma-separated TF child-frame block list."""
+    return [x.strip() for x in (text or "").split(",") if x.strip()]
+
+
+def filter_transforms(transforms, block):
+    """Pure TF filter: drop transforms whose child frame is blocked.
+
+    Returns (kept, dropped_count). Works on any objects with a
+    child_frame_id attribute, so it is unit-testable without ROS.
+    Note: since the source-pruning change, task 2 stops the non-core
+    transforms at robot_state_publisher itself (pruned robot_description,
+    see setup/patch_sim.py); this gate then only relays sim_tf -> tf with
+    an empty block list. The filter remains as a documented fallback /
+    comparison path."""
+    block = set(block)
+    kept = [t for t in transforms if t.child_frame_id not in block]
+    return kept, len(transforms) - len(kept)
 
 
 class TfGate(Node):
@@ -41,8 +65,7 @@ class TfGate(Node):
         )
 
     def _filter(self, msg):
-        kept = [t for t in msg.transforms if t.child_frame_id not in self.block]
-        dropped = len(msg.transforms) - len(kept)
+        kept, dropped = filter_transforms(msg.transforms, self.block)
         if dropped:
             self.dropped += dropped
         if kept:
@@ -78,7 +101,7 @@ def main():
     sim_tf_static = args.sim_tf_static or f"/{ns}/sim_tf_static"
     out_tf = args.out_tf or f"/{ns}/tf"
     out_tf_static = args.out_tf_static or f"/{ns}/tf_static"
-    block = [x.strip() for x in args.block.split(",") if x.strip()]
+    block = parse_block(args.block)
 
     rclpy.init(args=sys.argv)
     node = TfGate(ns, sim_tf, sim_tf_static, out_tf, out_tf_static, block)

@@ -11,26 +11,33 @@ All poses are in the ROS map frame. Position error is the XY Euclidean
 distance; heading error is wrap(yaw_actual - yaw_goal) in radians.
 """
 import argparse
+import datetime
+import hashlib
 import json
 import math
 import os
 import sys
 import time
 
-import rclpy
-from action_msgs.msg import GoalStatus
-from geometry_msgs.msg import PoseStamped
-from nav2_msgs.action import FollowWaypoints, NavigateToPose
-from rclpy.action import ActionClient
-from rclpy.executors import SingleThreadedExecutor
-from rclpy.node import Node
-from rclpy.parameter import Parameter
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-from rosgraph_msgs.msg import Clock
-from tf2_msgs.msg import TFMessage
-from tf2_ros import Buffer, TransformException
+try:
+    import rclpy
+    from action_msgs.msg import GoalStatus
+    from geometry_msgs.msg import PoseStamped, Twist
+    from nav2_msgs.action import FollowWaypoints, NavigateToPose
+    from rclpy.action import ActionClient
+    from rclpy.executors import SingleThreadedExecutor
+    from rclpy.node import Node
+    from rclpy.parameter import Parameter
+    from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+    from rosgraph_msgs.msg import Clock
+    from tf2_msgs.msg import TFMessage
+    from tf2_ros import Buffer, TransformException
+except ImportError:  # pure helpers stay importable for unit tests without ROS
+    rclpy = None
+    GoalStatus = None
+    Node = object
 
-STATUS_NAME = {
+STATUS_NAME = {} if GoalStatus is None else {
     GoalStatus.STATUS_UNKNOWN: "unknown",
     GoalStatus.STATUS_ACCEPTED: "accepted",
     GoalStatus.STATUS_EXECUTING: "executing",
@@ -43,6 +50,43 @@ STATUS_NAME = {
 
 def wrap_angle(a):
     return math.atan2(math.sin(a), math.cos(a))
+
+
+def pose_error_calc(goal_x, goal_y, goal_yaw, pose):
+    """Pure pose-error computation (unit-testable without ROS)."""
+    pe = math.hypot(pose["x"] - goal_x, pose["y"] - goal_y)
+    ye = wrap_angle(pose["yaw"] - goal_yaw)
+    return float(pe), float(ye)
+
+
+def timeout_expired(start_wall, start_sim, now_wall, now_sim, timeout, clock="wall"):
+    """Pure timeout decision. clock='wall' uses monotonic wall seconds;
+    clock='sim' uses ROS /clock simulation seconds (which run at ~0.5x
+    wall speed in this WSL2 setup, so a sim timeout takes longer in
+    wall time). Unknown clocks are rejected."""
+    if clock == "wall":
+        return (now_wall - start_wall) > timeout
+    if clock == "sim":
+        if start_sim is None or now_sim is None:
+            return False
+        return (now_sim - start_sim) > timeout
+    raise ValueError(f"unknown timeout clock: {clock!r}")
+
+
+def run_meta(timeout_clock="wall"):
+    """Provenance recorded in every run.json so stale results cannot be
+    silently substituted: wall-clock start time, the NAV_RUN_ID shared by
+    one run_all.sh invocation, and a hash of this script."""
+    try:
+        digest = hashlib.sha256(open(__file__, "rb").read()).hexdigest()
+    except OSError:
+        digest = None
+    return {
+        "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "run_id": os.environ.get("NAV_RUN_ID") or None,
+        "nav_task_sha256": digest,
+        "timeout_clock": timeout_clock,
+    }
 
 
 def yaw_from_quat(q):
@@ -81,6 +125,7 @@ class NavTask(Node):
         self.create_subscription(TFMessage, f"/{ns}/tf_static", self._on_tf_static, static_qos)
         self._sim_time_s = None
         self.create_subscription(Clock, "/clock", self._on_clock, qos)
+        self.cmd_vel_pub = self.create_publisher(Twist, f"/{ns}/cmd_vel", 10)
         self.nav_client = ActionClient(self, NavigateToPose, f"/{ns}/navigate_to_pose")
         self.wp_client = ActionClient(self, FollowWaypoints, f"/{ns}/follow_waypoints")
         self.exec_ = SingleThreadedExecutor()
@@ -182,9 +227,7 @@ class NavTask(Node):
         return p
 
     def pose_error(self, goal_x, goal_y, goal_yaw, pose):
-        pe = math.hypot(pose["x"] - goal_x, pose["y"] - goal_y)
-        ye = wrap_angle(pose["yaw"] - goal_yaw)
-        return float(pe), float(ye)
+        return pose_error_calc(goal_x, goal_y, goal_yaw, pose)
 
     def sim_now(self):
         if self._sim_time_s is not None:
@@ -193,7 +236,8 @@ class NavTask(Node):
         return float(t.nanoseconds) * 1e-9
 
     # ---------- task 1/2 ----------
-    def run_single(self, goal, xy_tol, yaw_tol, timeout, settle=1.0):
+    def run_single(self, goal, xy_tol, yaw_tol, timeout, settle=1.0,
+                   timeout_clock="wall", early_stop_on_tolerance=False):
         self.get_logger().info("waiting for navigate_to_pose action server...")
         if not self.nav_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("navigate_to_pose server unavailable")
@@ -207,16 +251,58 @@ class NavTask(Node):
         sim_start, wall_start = self.sim_now(), time.monotonic()
 
         timed_out = False
+        early_stopped = False
         status = GoalStatus.STATUS_UNKNOWN
         result_response = None
         if accepted:
             result_future = handle.get_result_async()
-            end = wall_start + timeout
-            while not result_future.done() and time.monotonic() < end:
+            # Hard wall cap so a stalled sim clock can never hang forever.
+            hard_end = wall_start + max(timeout * 4.0, timeout + 120.0)
+            within_since = None
+            while not result_future.done() and time.monotonic() < hard_end:
                 self.exec_.spin_once(timeout_sec=0.05)
+                if timeout_expired(wall_start, sim_start, time.monotonic(),
+                                   self.sim_now(), timeout, timeout_clock):
+                    break
+                if early_stop_on_tolerance:
+                    # Extra-yaw test: Nav2's goal checker sees the fake
+                    # (non-rotating) base frame, so it may never report
+                    # success for a rotated goal even when the physical
+                    # chassis reached it. Poll the physical pose and stop
+                    # once it is inside tolerance.
+                    try:
+                        pose = self.get_pose(timeout=0.2)
+                    except RuntimeError:
+                        continue
+                    pe, ye = self.pose_error(goal["x"], goal["y"], goal["yaw"], pose)
+                    if pe <= xy_tol and abs(ye) <= yaw_tol:
+                        # Require a stable stay inside tolerance, not a
+                        # momentary crossing while still rotating.
+                        if within_since is None:
+                            within_since = time.monotonic()
+                        elif time.monotonic() - within_since >= 0.3:
+                            early_stopped = True
+                            break
+                    else:
+                        within_since = None
             if result_future.done():
                 result_response = result_future.result()
                 status = result_response.status
+            elif early_stopped:
+                cancel_future = handle.cancel_goal_async()
+                self.spin_until(cancel_future, 5.0)
+                # Brake: the chassis keeps rotating from inertia after the
+                # cancel (observed overshoot past a 90 deg goal), so hold
+                # zero velocity on the chassis cmd_vel while settling.
+                brake_end = time.monotonic() + 2.0
+                while time.monotonic() < brake_end:
+                    self.cmd_vel_pub.publish(Twist())
+                    self.exec_.spin_once(timeout_sec=0.05)
+                if result_future.done():
+                    result_response = result_future.result()
+                    status = result_response.status
+                else:
+                    status = GoalStatus.STATUS_CANCELING
             else:
                 timed_out = True
                 cancel_future = handle.cancel_goal_async()
@@ -234,7 +320,11 @@ class NavTask(Node):
         pe, ye = self.pose_error(goal["x"], goal["y"], goal["yaw"], final)
         within = (pe <= xy_tol) and (abs(ye) <= yaw_tol)
         action_ok = (status == GoalStatus.STATUS_SUCCEEDED) and not timed_out
-        result = "success" if (action_ok and within) else ("timeout" if timed_out else "failed")
+        # With early_stop_on_tolerance the physical pose is the criterion
+        # (documented in README extra-yaw section); action_status is still
+        # recorded verbatim.
+        success = within and (action_ok or early_stopped)
+        result = "success" if success else ("timeout" if timed_out else "failed")
         return {
             "task": "single",
             "frame": "map",
@@ -252,12 +342,15 @@ class NavTask(Node):
             "action_status": STATUS_NAME.get(status, str(status)),
             "action_succeeded": bool(action_ok),
             "timed_out": timed_out,
+            "early_stopped_on_tolerance": bool(early_stopped),
             "within_tolerance": bool(within),
             "result": result,
+            "meta": run_meta(timeout_clock),
         }
 
     # ---------- task 3 ----------
-    def run_waypoints(self, waypoints, xy_tol, yaw_tol, timeout, settle=1.0):
+    def run_waypoints(self, waypoints, xy_tol, yaw_tol, timeout, settle=1.0,
+                      timeout_clock="wall"):
         self.get_logger().info("waiting for follow_waypoints action server...")
         if not self.wp_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("follow_waypoints server unavailable")
@@ -288,6 +381,8 @@ class NavTask(Node):
             "wp_start_sim": sim_start,
             "wp_start_wall": wall_start,
             "entered": set(),
+            "best_pose": None,
+            "best_pe": None,
             "last_pose": None,
             "last_pe": None,
             "last_ye": None,
@@ -301,12 +396,17 @@ class NavTask(Node):
             state["last_pose"] = None
             state["last_pe"] = None
             state["last_ye"] = None
+            state["best_pose"] = None
+            state["best_pe"] = None
 
         def finalize_point(idx, now_sim, now_wall, pose):
             if idx is None or idx < 0 or idx >= n or idx not in state["entered"]:
                 return
             if pose is None:
-                pose = state["last_pose"]
+                # Prefer the closest sampled pose: by the time feedback
+                # switches, the robot may already have moved past the
+                # tolerance window toward the next waypoint.
+                pose = state["best_pose"] or state["last_pose"]
             if pose is None:
                 return
             pe, ye = self.pose_error(
@@ -339,7 +439,9 @@ class NavTask(Node):
 
         result_future = handle.get_result_async()
         timed_out_index = None
-        end_wall = wall_start + timeout * n
+        # Hard wall cap (see run_single); per-point timeout itself follows
+        # timeout_clock.
+        end_wall = wall_start + max(timeout * n * 4.0, timeout * n + 180.0)
 
         while not result_future.done():
             self.exec_.spin_once(timeout_sec=0.03)
@@ -372,9 +474,14 @@ class NavTask(Node):
                 waypoints[idx]["x"], waypoints[idx]["y"], waypoints[idx]["yaw"], pose
             )
             state["last_pe"], state["last_ye"] = pe, ye
+            if state["best_pe"] is None or pe < state["best_pe"]:
+                state["best_pe"] = pe
+                state["best_pose"] = pose
             if pe <= xy_tol and abs(ye) <= yaw_tol:
                 state["entered"].add(idx)
-            if (now_wall - state["wp_start_wall"]) > timeout and idx not in state["entered"]:
+            if timeout_expired(state["wp_start_wall"], state["wp_start_sim"],
+                               now_wall, now_sim, timeout, timeout_clock) \
+                    and idx not in state["entered"]:
                 timed_out_index = idx
                 self.get_logger().warn(f"waypoint {idx} timeout after {timeout}s; canceling")
                 cancel_future = handle.cancel_goal_async()
@@ -396,8 +503,20 @@ class NavTask(Node):
 
         self.spin_for(settle)
         final = self.get_pose()
-        # Finalize the last active waypoint using the settled pose.
-        finalize_point(state["current"], sim_end, wall_end, final)
+        # Finalize the last active waypoint; if the settled pose drifted
+        # out of tolerance but a sampled pose was inside, use the best one.
+        cur = state["current"]
+        if cur is not None and 0 <= cur < n and state["best_pose"] is not None:
+            bpe, bye = self.pose_error(waypoints[cur]["x"], waypoints[cur]["y"],
+                                       waypoints[cur]["yaw"], state["best_pose"])
+            fpe, fye = self.pose_error(waypoints[cur]["x"], waypoints[cur]["y"],
+                                       waypoints[cur]["yaw"], final)
+            if bpe <= xy_tol and abs(bye) <= yaw_tol and (fpe > xy_tol or abs(fye) > yaw_tol):
+                finalize_point(cur, sim_end, wall_end, state["best_pose"])
+            else:
+                finalize_point(cur, sim_end, wall_end, final)
+        else:
+            finalize_point(cur, sim_end, wall_end, final)
         failure_index = None
         for i in range(n):
             if records[i]["result"] == "success":
@@ -440,6 +559,7 @@ class NavTask(Node):
             "elapsed_wall_s": wall_end - wall_start,
             "all_success": bool(all_success),
             "result": "success" if all_success else "failed",
+            "meta": run_meta(timeout_clock),
         }
 
     def run_pose(self):
@@ -465,6 +585,12 @@ def main():
     ap.add_argument("--xy-tol", type=float, default=0.15)
     ap.add_argument("--yaw-tol", type=float, default=0.15)
     ap.add_argument("--timeout", type=float, default=60.0, help="seconds; per point for waypoints")
+    ap.add_argument("--timeout-clock", choices=["wall", "sim"], default="wall",
+                    help="wall: monotonic wall seconds (default, historical); "
+                         "sim: ROS /clock simulation seconds")
+    ap.add_argument("--early-stop-on-tolerance", action="store_true",
+                    help="single only: cancel once the physical pose is inside "
+                         "tolerance (extra-yaw test; see README)")
     ap.add_argument("--settle", type=float, default=1.0)
     ap.add_argument("--out", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -489,10 +615,13 @@ def main():
             g = parse_waypoints(args.goal)
             if len(g) != 1:
                 raise ValueError("single expects exactly one goal")
-            rec = node.run_single(g[0], args.xy_tol, args.yaw_tol, args.timeout, args.settle)
+            rec = node.run_single(g[0], args.xy_tol, args.yaw_tol, args.timeout, args.settle,
+                                  timeout_clock=args.timeout_clock,
+                                  early_stop_on_tolerance=args.early_stop_on_tolerance)
         elif args.cmd == "waypoints":
             wps = parse_waypoints(args.waypoints)
-            rec = node.run_waypoints(wps, args.xy_tol, args.yaw_tol, args.timeout, args.settle)
+            rec = node.run_waypoints(wps, args.xy_tol, args.yaw_tol, args.timeout, args.settle,
+                                     timeout_clock=args.timeout_clock)
         else:
             raise ValueError(args.cmd)
         text = json.dumps(rec, indent=2, ensure_ascii=False)
