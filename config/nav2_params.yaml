@@ -356,10 +356,13 @@ controller_server:
       translation_kp: 3.0
       translation_ki: 0.1
       translation_kd: 0.3
-      enable_rotation: false
-      rotation_kp: 3.0
-      rotation_ki: 0.1
-      rotation_kd: 0.3
+      # Arbitrary-yaw support in the main config: gentle rotation loop.
+      # Upstream values (false / kp 3.0 / ki 0.1 / kd 0.3) overshot a 90 deg
+      # goal to ~164 deg in trial runs.
+      enable_rotation: true
+      rotation_kp: 1.2
+      rotation_ki: 0.0
+      rotation_kd: 0.1
       transform_tolerance: 0.1
       min_max_sum_error: 1.0
       lookahead_dist: 2.0
@@ -374,8 +377,8 @@ controller_server:
       approach_velocity_scaling_dist: 1.5
       v_linear_min: -0.8
       v_linear_max: 0.8
-      v_angular_min: -3.0
-      v_angular_max: 3.0
+      v_angular_min: -0.5
+      v_angular_max: 0.5
       curvature_min: 0.4                                # 低曲率阈值，低于此值不减速。
       curvature_max: 0.7                                # 高曲率阈值，高于此值大幅减速。
       reduction_ratio_at_high_curvature: 0.5            # 高曲率时的速度降低比例。 0.5 (即减速 50%)
@@ -559,7 +562,9 @@ waypoint_follower:
     wait_at_waypoint:
       plugin: "nav2_waypoint_follower::WaitAtWaypoint"
       enabled: True
-      waypoint_pause_duration: 200
+      # 800 ms pause at every waypoint so arrival errors can be measured from a
+      # settled pose (previously 200 ms, intermediate points used best_sample).
+      waypoint_pause_duration: 800
 
 velocity_smoother:
   ros__parameters:
@@ -567,8 +572,8 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.8, 0.8, 3.0]
-    min_velocity: [-0.8, -0.8, -3.0]
+    max_velocity: [0.8, 0.8, 0.5]
+    min_velocity: [-0.8, -0.8, -0.5]
     max_accel: [1.5, 1.5, 5.0]
     max_decel: [-2.0, -2.0, -5.0]
     odom_topic: "odometry"

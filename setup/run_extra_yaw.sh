@@ -1,18 +1,15 @@
 #!/bin/bash
-# Extra test: arbitrary goal yaw (90 deg) with controller rotation enabled.
-# Uses config/nav2_params_rotation.yaml (nav2_params.yaml +
-# enable_rotation=true and gentler rotation PID/angular caps, generated
-# by scripts/make_rotation_params.py) so the main tasks keep the
-# upstream rotation-off configuration. The physical chassis pose
-# (base_footprint) is the success criterion; see README.
+# Extra test: arbitrary goal yaw (90 deg).
+# Rotation is enabled in the main config/nav2_params.yaml itself (gentle
+# rotation loop), so this test uses the same parameters as tasks 1-3.
+# The physical chassis pose (base_footprint) is the success criterion; see README.
 set -euo pipefail
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export NAV_RUN_ID="${NAV_RUN_ID:-$(date +%Y%m%dT%H%M%S)-$$}"
 
-echo "=== Extra yaw: recreate simulator, start nav with rotation params ==="
+echo "=== Extra yaw: recreate simulator, start nav with main params ==="
 TF_SOURCE_PRUNE=0 bash "$PROJECT/setup/start_sim_container.sh"
-NAV_PARAMS_FILE=/workspace/config/nav2_params_rotation.yaml \
-  bash "$PROJECT/setup/start_nav_container.sh" ""
+bash "$PROJECT/setup/start_nav_container.sh" ""
 
 echo "=== Extra yaw: single goal (1.5, 0.0, yaw=1.5708) ==="
 docker exec -e NAV_RUN_ID="$NAV_RUN_ID" smbu_nav bash -lc '

@@ -14,7 +14,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "setup"))
 
-import make_rotation_params  # noqa: E402
 import nav_task  # noqa: E402
 import patch_sim  # noqa: E402
 import tf_gate  # noqa: E402
@@ -153,23 +152,6 @@ class TestPruneDescription(unittest.TestCase):
                  if x.strip()}
         _out, blocked = self.prune(self.SAMPLE)
         self.assertEqual(blocked, block)
-
-
-class TestRotationParams(unittest.TestCase):
-    def test_make_applies_documented_replacements_only(self):
-        src = (ROOT / "config/nav2_params.yaml").read_text(encoding="utf-8")
-        out = make_rotation_params.make(src)
-        self.assertEqual(out.count("      enable_rotation: true"), 1)
-        self.assertNotIn("      enable_rotation: false", out)
-        # body identical apart from header + documented replacements
-        body = "\n".join(out.splitlines()[3:])
-        for old, new in make_rotation_params.REPLACEMENTS:
-            body = body.replace(new, old)
-        self.assertEqual(body.strip(), src.strip())
-
-    def test_make_rejects_missing_flag(self):
-        with self.assertRaises(ValueError):
-            make_rotation_params.make("nothing here")
 
 
 class TestManifestArtifacts(unittest.TestCase):

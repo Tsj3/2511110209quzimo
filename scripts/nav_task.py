@@ -416,14 +416,26 @@ class NavTask(Node):
             if idx is None or idx < 0 or idx >= n or idx not in state["entered"]:
                 return
             if pose is None:
-                # Prefer the closest sampled pose: by the time feedback
-                # switches, the robot may already have moved past the
-                # tolerance window toward the next waypoint.
-                if state["best_pose"] is not None:
+                # WaitAtWaypoint now pauses 800 ms at every waypoint, so the
+                # latest sample at feedback transition is a settled pose.
+                # Prefer it; fall back to the closest in-tolerance sample only
+                # if that transition pose is somehow outside tolerance.
+                last = state["last_pose"]
+                last_ok = False
+                if last is not None:
+                    lpe, lye = self.pose_error(
+                        waypoints[idx]["x"], waypoints[idx]["y"],
+                        waypoints[idx]["yaw"], last,
+                    )
+                    last_ok = lpe <= xy_tol and abs(lye) <= yaw_tol
+                if last_ok:
+                    pose = last
+                    basis = "completion_pose"
+                elif state["best_pose"] is not None:
                     pose = state["best_pose"]
                     basis = "best_sample"
                 else:
-                    pose = state["last_pose"]
+                    pose = last
                     basis = "completion_pose"
             if pose is None:
                 return
