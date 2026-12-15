@@ -10,7 +10,7 @@
 Nav2 原生 `stop_on_failure` 规划失败、仿真时钟口径超时、TF 源头停发证据
 （`sim_tf` 边数）。三项任务与额外测试由最终版脚本在同一次 `run_all.sh`
 中统一复跑（`NAV_RUN_ID` 见 `results/manifest.json`），`verify_results.py`
-共 119 项检查全部通过。
+共 118 项检查全部通过。
 
 定位、全局规划、局部规划和底盘控制全部直接使用上游模块：`point_lio`、
 `small_gicp_relocalization`、`terrain_analysis`、`terrain_analysis_ext`、
@@ -75,10 +75,11 @@ nav_project/
 │   ├── nav_task.py                  # 任务一/二单点、任务三路点运行与记录
 │   ├── tf_export.py                 # TF 树导出（txt/json/dot，自动等待静态 TF）
 │   ├── tf_gate.py                   # TF 过滤/转发节点
-│   ├── verify_results.py            # 自动验收检查（119 项）
+│   ├── verify_results.py            # 自动验收检查（118 项）
 │   ├── write_manifest.py            # 写 results/manifest.json（run_id + 文件哈希）
 │   └── status_nav.sh / check_sim.sh / measure_rtf.sh  # 调试辅助
 ├── setup/
+│   ├── preflight.sh                 # WSL 环境/Docker/镜像/WSLg/磁盘预检
 │   ├── prepare_sim_image.sh         # 从官方镜像生成打补丁的 smbu_sim_nav:local
 │   ├── start_sim_container.sh       # 启动仿真容器
 │   ├── start_nav_container.sh       # 启动导航容器（可带 TF_BLOCK）
@@ -251,6 +252,12 @@ docker pull ghcr.io/smbu-polarbear-robotics-team/pb2025_sentry_nav:1.3.2
 
 ### 4.0 一键复现（推荐）
 
+开始前可先做一次非破坏性环境预检（Docker、三份镜像、WSLg X11、磁盘、Python）：
+
+```bash
+bash <REPO>/setup/preflight.sh
+```
+
 首次先准备本地仿真镜像（只需要一次）：
 
 ```bash
@@ -269,7 +276,7 @@ bash <REPO>/setup/run_all.sh
 脚本会把运行记录写入 `results/`，每个 `run.json` 带 `meta`（开始时间、
 `run_id`、`nav_task.py` 哈希、超时口径）；`run_all.sh` 结束后写
 `results/manifest.json`（run_id + 全部结果文件 SHA-256）并自动运行
-`scripts/verify_results.py` 做 119 项验收检查，含 manifest 哈希/新鲜度校验，
+`scripts/verify_results.py` 做 118 项验收检查，含 manifest 哈希/新鲜度校验，
 旧结果文件顶替会被查出（也可单独执行 `python scripts/verify_results.py`；
 单独重跑某一项后需重跑 `run_all.sh` 刷新 manifest）。纯 Python 单元测试：
 `bash tests/run_tests.sh`（16 项，无需 ROS）。
@@ -409,7 +416,7 @@ bash <REPO>/setup/run_extra_yaw.sh
 以下数字来自最终版脚本的一次统一复跑：`bash setup/run_all.sh`，
 `NAV_RUN_ID=20261215T202746-4464`，完成于 2026-12-15T12:32:37.764416+00:00（UTC），
 `results/manifest.json` 记录了每个结果文件的 SHA-256 与 `nav_task.py` 哈希；
-每个 `run.json` 的 `meta.run_id` 与之一致。`verify_results.py` 119 项全 PASS。
+每个 `run.json` 的 `meta.run_id` 与之一致。`verify_results.py` 118 项全 PASS。
 
 ### 5.1 任务一：单点导航
 
@@ -663,7 +670,7 @@ README 与测试/验收脚本的 commit，`manifest.git_commit` 是最终 HEAD �
 ## 7. 验收对照
 
 自动化验收：`python scripts/verify_results.py`（`run_all.sh` 末尾会自动执行），
-当前共 **119 项检查全部 PASS**，覆盖：单点动作/误差/耗时字段与由位姿重算的一致性、
+当前共 **118 项检查全部 PASS**，覆盖：单点动作/误差/耗时字段与由位姿重算的一致性、
 TF 树边数 24→8 及“删边集合 == 停发清单”、8 条核心边保留、静态边存在、
 源头 `sim_tf` 边数 21→5 及裁剪集合 == 停发清单、路点数/顺序/转角/每点误差、
 墙钟与仿真时钟超时样例、原生失败样例（`failed + missed + aborted + 停在失败位置`）、

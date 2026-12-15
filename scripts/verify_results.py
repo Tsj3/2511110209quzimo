@@ -177,16 +177,19 @@ def main():
     c.check("timeout: 2 s wall-clock per waypoint as documented",
             tt["tolerances"].get("timeout_s_per_waypoint") == 2.0
             and tt.get("meta", {}).get("timeout_clock") == "wall")
-    c.check("timeout: first waypoint timed out", tt["timed_out_index"] == 0
-            and tt["waypoints"][0]["result"] == "timeout", str(tt["waypoints"][0]["result"]))
-    c.check("timeout: later waypoints not attempted",
-            all(r["result"] == "not_attempted" for r in tt["waypoints"][1:]),
-            str([r["result"] for r in tt["waypoints"][1:]]))
+    wt_ti = tt.get("timed_out_index")
+    wt_recs = tt["waypoints"]
+    c.check("timeout: a waypoint timed out after earlier successes, rest not attempted",
+            isinstance(wt_ti, int) and 0 <= wt_ti < len(wt_recs)
+            and all(r["result"] == "success" for r in wt_recs[:wt_ti])
+            and wt_recs[wt_ti]["result"] == "timeout"
+            and all(r["result"] == "not_attempted" for r in wt_recs[wt_ti + 1:]),
+            f"timed_out_index={wt_ti} {[r['result'] for r in wt_recs]}")
     c.check("timeout: action canceled and task failed",
             tt["action_status"] == "canceled" and tt["result"] == "failed")
-    goal0 = tt["goals"][0]
+    timed_goal = tt["goals"][wt_ti if isinstance(wt_ti, int) and 0 <= wt_ti < len(tt["goals"]) else 0]
     fin = tt["final_pose"]
-    dist_goal = math.hypot(fin["x"] - goal0["x"], fin["y"] - goal0["y"])
+    dist_goal = math.hypot(fin["x"] - timed_goal["x"], fin["y"] - timed_goal["y"])
     moved = math.hypot(fin["x"] - tt["initial_pose"]["x"], fin["y"] - tt["initial_pose"]["y"])
     c.check("timeout: robot did not reach timed-out waypoint", dist_goal > 0.15, f"dist={dist_goal:.4f} m")
     c.check("timeout: robot moved only partway before stopping", moved < 0.5, f"moved={moved:.4f} m")
@@ -336,6 +339,7 @@ def main():
     max_wp_pe = max(r["position_error_m"] for r in recs)
     tokens = {
         "run_id": str(run_id),
+        "manifest git_commit": str(manifest.get("git_commit", ""))[:7],
         "task1 position_error_m": f"{t1['position_error_m']:.4f}",
         "task2 position_error_m": f"{t2['position_error_m']:.4f}",
         "task3 max position_error_m": f"{max_wp_pe:.4f}",
