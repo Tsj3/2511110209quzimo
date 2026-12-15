@@ -59,6 +59,7 @@ def prune_robot_description(urdf_xml):
     return ET.tostring(root, encoding="unicode")
 
 '''
+import pathlib
 import re
 
 WORLD = "/root/ros_ws/src/rmu_gazebo_simulator/rmu_gazebo_simulator/config/gz_world.yaml"
@@ -72,13 +73,18 @@ XMACRO = "/root/ros_ws/install/pb2025_robot_description/share/pb2025_robot_descr
 def main():
     import yaml
 
-    d = yaml.safe_load(open(WORLD))
+    with open(WORLD) as f:
+        d = yaml.safe_load(f)
+    before = len(d["robots"]["rmuc_2025"])
     d["robots"]["rmuc_2025"] = [
         r for r in d["robots"]["rmuc_2025"] if r["name"] != "blue_standard_robot1"
     ]
-    yaml.safe_dump(d, open(WORLD, "w"), sort_keys=False)
+    if len(d["robots"]["rmuc_2025"]) != before - 1:
+        raise RuntimeError("blue_standard_robot1 not found exactly once in gz_world.yaml")
+    with open(WORLD, "w") as f:
+        yaml.safe_dump(d, f, sort_keys=False)
 
-    s = open(XMACRO).read()
+    s = pathlib.Path(XMACRO).read_text()
     s2 = re.sub(
         r"[ \t]*<!--industrial camera-->\s*\n\s*<xmacro_block name=\"industrial_camera\"[^>]*/>\s*\n",
         "",
@@ -86,9 +92,11 @@ def main():
     )
     if s2 == s:
         raise RuntimeError("industrial_camera block not found")
-    open(XMACRO, "w").write(s2)
+    pathlib.Path(XMACRO).write_text(s2)
 
-    g = open(GUI).read()
+    with open(GUI) as f:
+        g = f.read()
+    gui_before = g
     for a, b in [
         ("<width>1245</width>", "<width>420</width>"),
         ("<height>1376</height>", "<height>320</height>"),
@@ -98,9 +106,12 @@ def main():
         ('<property key="availableHeight" type="double">1328</property>', '<property key="availableHeight" type="double">320</property>'),
     ]:
         g = g.replace(a, b)
-    open(GUI, "w").write(g)
+    if g == gui_before:
+        raise RuntimeError("gui.config size patterns not found")
+    with open(GUI, "w") as f:
+        f.write(g)
 
-    t = open(SPAWN).read()
+    t = pathlib.Path(SPAWN).read_text()
     old = 'remappings = [("/tf", "tf"), ("/tf_static", "tf_static")]'
     new = 'remappings = [("/tf", "sim_tf"), ("/tf_static", "sim_tf_static")]'
     if old not in t:
@@ -120,16 +131,23 @@ def main():
     if old_urdf not in t:
         raise RuntimeError("urdf generation line not found")
     t = t.replace(old_urdf, new_urdf, 1)
-    open(SPAWN, "w").write(t)
+    pathlib.Path(SPAWN).write_text(t)
 
-    u = open(BRINGUP).read()
+    with open(BRINGUP) as f:
+        u = f.read()
+    if "    ld.add_action(referee_system_launch)\n" not in u:
+        raise RuntimeError("referee_system_launch line not found")
     u = u.replace("    ld.add_action(referee_system_launch)\n", "")
-    open(BRINGUP, "w").write(u)
+    with open(BRINGUP, "w") as f:
+        f.write(u)
 
-    # The default launch uses --gui-config (software GUI rendered via WSLg).
-    gl = open(GZ_LAUNCH).read()
-    gl = gl.replace('TextSubstitution(text=" -r -s "),', 'TextSubstitution(text=" --gui-config "),')
-    open(GZ_LAUNCH, "w").write(gl)
+    # Upstream 1.0.0 already launches Gazebo with --gui-config (software
+    # GUI rendered via WSLg); assert that instead of silently "patching"
+    # a pattern that does not exist (audit finding: old replace was a no-op).
+    with open(GZ_LAUNCH) as f:
+        gl = f.read()
+    if 'TextSubstitution(text=" --gui-config "),' not in gl:
+        raise RuntimeError("gazebo launch --gui-config pattern not found")
     print("patched OK")
 
 

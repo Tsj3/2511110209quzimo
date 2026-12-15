@@ -80,6 +80,11 @@ def main():
     # ---------- Task 1 ----------
     t1 = load_json("task1/run.json")
     c.check("task1: goal frame is map", t1["frame"] == "map" and t1["goal"]["yaw"] == 0.0)
+    c.check("task1: goal is (1.5, 0.0, 0.0) as documented",
+            t1["goal"] == {"x": 1.5, "y": 0.0, "yaw": 0.0}, str(t1["goal"]))
+    c.check("task1: timeout is 60 s wall clock",
+            t1["tolerances"].get("timeout_s") == 60.0
+            and t1.get("meta", {}).get("timeout_clock") == "wall")
     check_single(c, t1, "task1")
 
     # ---------- Task 2 ----------
@@ -133,11 +138,25 @@ def main():
     c.check("task3: no missed waypoints", t3["missed_waypoints"] == [], str(t3["missed_waypoints"]))
     c.check("task3: overall success", t3["action_status"] == "succeeded" and t3["result"] == "success"
             and t3["all_success"] is True)
+    c.check("task3: goals match documented route",
+            goals == [{"x": 0.5, "y": 0.0, "yaw": 0.0},
+                      {"x": 1.5, "y": 0.2, "yaw": 0.0},
+                      {"x": 1.2, "y": 1.4, "yaw": 0.0},
+                      {"x": 0.8, "y": 0.8, "yaw": 0.0}], str(goals))
+    c.check("task3: tolerances/timeout as documented",
+            tol == {"xy_m": 0.15, "yaw_rad": 0.15, "timeout_s_per_waypoint": 60.0},
+            str(tol))
     for r in recs:
-        pe, ye = r["position_error_m"], abs(r["heading_error_rad"])
-        c.check(f"task3: wp{r['index']} errors within tolerance",
-                pe is not None and ye is not None and pe <= tol["xy_m"] and ye <= tol["yaw_rad"],
-                f"pe={pe:.4f}m ye={ye:.5f}rad")
+        pe, ye = r["position_error_m"], r["heading_error_rad"]
+        ok = (pe is not None and ye is not None
+              and pe <= tol["xy_m"] and abs(ye) <= tol["yaw_rad"])
+        c.check(f"task3: wp{r['index']} errors within tolerance", ok,
+                f"pe={pe} ye={ye}")
+        if r.get("arrival_pose") is not None and pe is not None and ye is not None:
+            rp, ry = recompute_errors(r["arrival_pose"], r["goal"])
+            c.check(f"task3: wp{r['index']} errors reproducible from arrival pose",
+                    c.close(rp, pe, 1e-6) and c.close(ry, ye, 1e-6),
+                    f"pe {rp:.6f} vs {pe:.6f}, ye {ry:.6f} vs {ye:.6f}")
     start = t3["initial_pose"]
     d_first = math.hypot(goals[0]["x"] - start["x"], goals[0]["y"] - start["y"])
     c.check("task3: first waypoint near start (<= 1.0 m)", d_first <= 1.0, f"{d_first:.3f} m")
@@ -154,6 +173,9 @@ def main():
 
     # ---------- Task 3 timeout / stop in place ----------
     tt = load_json("task3_timeout/run.json")
+    c.check("timeout: 2 s wall-clock per waypoint as documented",
+            tt["tolerances"].get("timeout_s_per_waypoint") == 2.0
+            and tt.get("meta", {}).get("timeout_clock") == "wall")
     c.check("timeout: first waypoint timed out", tt["timed_out_index"] == 0
             and tt["waypoints"][0]["result"] == "timeout", str(tt["waypoints"][0]["result"]))
     c.check("timeout: later waypoints not attempted",
@@ -170,6 +192,8 @@ def main():
 
     # ---------- Extra: sim-clock timeout ----------
     ts = load_json("task3_timeout_sim/run.json")
+    c.check("timeout(sim): 2 s per waypoint as documented",
+            ts["tolerances"].get("timeout_s_per_waypoint") == 2.0)
     c.check("timeout(sim): timeout clock recorded as sim",
             ts.get("meta", {}).get("timeout_clock") == "sim", str(ts.get("meta")))
     c.check("timeout(sim): first waypoint timed out, rest not attempted",
@@ -191,9 +215,11 @@ def main():
             1 in tf_["missed_waypoints"], str(tf_["missed_waypoints"]))
     c.check("native-failure: later waypoints not attempted",
             all(r == "not_attempted" for r in res[2:]), str(res))
-    c.check("native-failure: action not succeeded, task failed",
-            tf_["action_status"] in ("aborted", "canceled") and tf_["result"] == "failed",
+    c.check("native-failure: action aborted natively (not client-canceled), task failed",
+            tf_["action_status"] == "aborted" and tf_["result"] == "failed",
             tf_["action_status"])
+    c.check("native-failure: unreachable goal is (0.0, -1.5) as documented",
+            tf_["goals"][1] == {"x": 0.0, "y": -1.5, "yaw": 0.0}, str(tf_["goals"][1]))
     fin = tf_["final_pose"]
     goal1 = tf_["goals"][1]
     dist_goal = math.hypot(fin["x"] - goal1["x"], fin["y"] - goal1["y"])
@@ -219,6 +245,15 @@ def main():
             c.close(rp, ey["position_error_m"], 1e-6)
             and c.close(ry, ey["heading_error_rad"], 1e-6),
             f"pe {rp:.6f} ye {ry:.6f}")
+    c.check("extra-yaw: goal/tolerances as documented",
+            ey["goal"]["x"] == 1.5 and ey["goal"]["y"] == 0.0
+            and ey["tolerances"]["xy_m"] == 0.15
+            and ey["tolerances"]["yaw_rad"] == 0.15, str(ey["goal"]))
+    c.check("extra-yaw: canceled via early-stop is recorded honestly",
+            ey["action_status"] == "canceled"
+            and ey.get("early_stopped_on_tolerance") is True
+            and ey.get("action_succeeded") is False,
+            f"action={ey['action_status']} early={ey.get('early_stopped_on_tolerance')}")
     c.check("extra-yaw: result success", ey["result"] == "success",
             f"result={ey['result']} action={ey['action_status']} "
             f"early_stop={ey.get('early_stopped_on_tolerance')}")
@@ -245,6 +280,19 @@ def main():
         meta = rec.get("meta", {})
         c.check(f"manifest: {label} run_id matches manifest",
                 meta.get("run_id") == run_id, str(meta.get("run_id")))
+    expected_files = {
+        str(path.relative_to(RESULTS))
+        for path in RESULTS.rglob("*")
+        if path.is_file() and path.name != "manifest.json"
+    }
+    c.check("manifest: file set covers every result artifact exactly",
+            set(manifest.get("files", {})) == expected_files,
+            f"manifest={len(manifest.get('files', {}))} actual={len(expected_files)}")
+    c.check("manifest: nav_task hash matches current script",
+            manifest.get("nav_task_sha256") == sha256_file(ROOT / "scripts/nav_task.py"))
+    for label, rec in records.items():
+        c.check(f"manifest: {label} nav_task hash matches manifest",
+                rec.get("meta", {}).get("nav_task_sha256") == manifest.get("nav_task_sha256"))
     for rel, digest in manifest.get("files", {}).items():
         path = RESULTS / rel
         c.check(f"manifest: {rel} hash matches (not stale/substituted)",

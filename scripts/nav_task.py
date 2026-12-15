@@ -73,7 +73,7 @@ def timeout_expired(start_wall, start_sim, now_wall, now_sim, timeout, clock="wa
     raise ValueError(f"unknown timeout clock: {clock!r}")
 
 
-def run_meta(timeout_clock="wall"):
+def run_meta(timeout_clock="wall", started_at=None):
     """Provenance recorded in every run.json so stale results cannot be
     silently substituted: wall-clock start time, the NAV_RUN_ID shared by
     one run_all.sh invocation, and a hash of this script."""
@@ -82,7 +82,7 @@ def run_meta(timeout_clock="wall"):
     except OSError:
         digest = None
     return {
-        "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "started_at": started_at or datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "run_id": os.environ.get("NAV_RUN_ID") or None,
         "nav_task_sha256": digest,
         "timeout_clock": timeout_clock,
@@ -162,10 +162,13 @@ class NavTask(Node):
                 fut = client.send_goal_async(req)
             else:
                 fut = client.send_goal_async(req, feedback_callback=feedback_callback)
-            if self.spin_until(fut, 5.0):
-                handle = fut.result()
-                if handle and handle.accepted:
-                    return handle
+            if not self.spin_until(fut, 30.0):
+                # Previous send is still pending; resending could queue a
+                # duplicate goal, so fail loudly instead.
+                raise RuntimeError("goal send timed out (no accept/reject in 30 s)")
+            handle = fut.result()
+            if handle and handle.accepted:
+                return handle
             self.get_logger().warn(
                 f"goal not accepted (attempt {attempt}/{attempts}); retrying in 1.5 s"
             )
@@ -238,6 +241,7 @@ class NavTask(Node):
     # ---------- task 1/2 ----------
     def run_single(self, goal, xy_tol, yaw_tol, timeout, settle=1.0,
                    timeout_clock="wall", early_stop_on_tolerance=False):
+        started_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
         self.get_logger().info("waiting for navigate_to_pose action server...")
         if not self.nav_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("navigate_to_pose server unavailable")
@@ -345,12 +349,13 @@ class NavTask(Node):
             "early_stopped_on_tolerance": bool(early_stopped),
             "within_tolerance": bool(within),
             "result": result,
-            "meta": run_meta(timeout_clock),
+            "meta": run_meta(timeout_clock, started_at),
         }
 
     # ---------- task 3 ----------
     def run_waypoints(self, waypoints, xy_tol, yaw_tol, timeout, settle=1.0,
                       timeout_clock="wall"):
+        started_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
         self.get_logger().info("waiting for follow_waypoints action server...")
         if not self.wp_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("follow_waypoints server unavailable")
@@ -450,6 +455,11 @@ class NavTask(Node):
             now_wall = time.monotonic()
             if now_wall > end_wall:
                 self.get_logger().warn("overall route timeout reached; canceling waypoint goal")
+                if timed_out_index is None and state["current"] is not None \
+                        and state["current"] < n:
+                    timed_out_index = state["current"]
+                cancel_future = handle.cancel_goal_async()
+                self.spin_until(cancel_future, 5.0)
                 break
             # Feedback current_waypoint changes only after the previous waypoint
             # has been reported reached, so finalize the previous point there.
@@ -474,8 +484,9 @@ class NavTask(Node):
                 waypoints[idx]["x"], waypoints[idx]["y"], waypoints[idx]["yaw"], pose
             )
             state["last_pe"], state["last_ye"] = pe, ye
-            if state["best_pe"] is None or pe < state["best_pe"]:
-                state["best_pe"] = pe
+            score = max(pe / xy_tol, abs(ye) / yaw_tol) if xy_tol > 0 and yaw_tol > 0 else pe
+            if state["best_pe"] is None or score < state["best_pe"]:
+                state["best_pe"] = score
                 state["best_pose"] = pose
             if pe <= xy_tol and abs(ye) <= yaw_tol:
                 state["entered"].add(idx)
@@ -559,7 +570,7 @@ class NavTask(Node):
             "elapsed_wall_s": wall_end - wall_start,
             "all_success": bool(all_success),
             "result": "success" if all_success else "failed",
-            "meta": run_meta(timeout_clock),
+            "meta": run_meta(timeout_clock, started_at),
         }
 
     def run_pose(self):
@@ -573,8 +584,8 @@ def parse_waypoints(text):
         if not part:
             continue
         vals = [float(v) for v in part.replace(",", " ").split()]
-        if len(vals) != 3:
-            raise ValueError(f"waypoint must be 'x y yaw': {part}")
+        if len(vals) != 3 or not all(math.isfinite(v) for v in vals):
+            raise ValueError(f"waypoint must be finite 'x y yaw': {part}")
         out.append({"x": vals[0], "y": vals[1], "yaw": vals[2]})
     return out
 
@@ -602,6 +613,13 @@ def main():
     sub.add_parser("pose")
 
     args, unknown = ap.parse_known_args()
+    # Unknown args are tolerated only for ROS remapping passthrough; warn so
+    # a typo'd option is not silently ignored.
+    ros_unknown = [a for a in unknown if a.startswith("--ros-args") or ":=" in a]
+    if len(ros_unknown) != len(unknown):
+        print(f"warning: ignoring unknown arguments: {unknown}", file=sys.stderr)
+    if args.xy_tol <= 0 or args.yaw_tol <= 0 or args.timeout <= 0 or args.settle < 0:
+        ap.error("--xy-tol/--yaw-tol/--timeout must be > 0 and --settle >= 0")
 
     rclpy.init(
         args=list(sys.argv)

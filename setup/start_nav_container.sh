@@ -1,7 +1,7 @@
 #!/bin/bash
 # Host-side (WSL) helper: (re)create the navigation container.
 # Usage: start_nav_container.sh "<comma-separated TF block list or empty>"
-set -u
+set -eu
 BLOCK="${1:-}"
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="ghcr.io/smbu-polarbear-robotics-team/pb2025_sentry_nav:1.3.2"

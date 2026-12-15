@@ -4,7 +4,7 @@
 # previous Gazebo/Ignition transport processes are fully gone before the new
 # server starts; otherwise the new server can attach to stale host-IPC state
 # and hang at "Requesting list of world names".
-set -u
+set -eu
 if [ "${1:-}" != "--no-restart" ]; then
   docker stop smbu_sim >/dev/null 2>&1 || true
   sleep 2

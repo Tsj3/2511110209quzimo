@@ -1,6 +1,6 @@
 TF tree (parent -> child):
-map -> odom  [dynamic]  xyz=(0.0005, -0.0118, -0.0019) rpy=(-0.0024, -0.0054, 0.0007)
-  odom -> base_footprint  [dynamic]  xyz=(0.0010, -0.0001, 0.0009) rpy=(-0.0001, 0.0000, -0.0001)
+map -> odom  [dynamic]  xyz=(0.0037, -0.0116, 0.0021) rpy=(-0.0026, -0.0045, 0.0006)
+  odom -> base_footprint  [dynamic]  xyz=(0.0006, 0.0001, -0.0004) rpy=(0.0000, 0.0000, -0.0000)
     base_footprint -> chassis  [static]  xyz=(0.0000, 0.0000, 0.0760) rpy=(0.0000, 0.0000, 0.0000)
       chassis -> armor_support_frame_0  [static]  xyz=(0.1970, 0.0000, 0.0610) rpy=(0.0000, 0.0000, 0.0000)
         armor_support_frame_0 -> armor_0  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
@@ -10,19 +10,19 @@ map -> odom  [dynamic]  xyz=(0.0005, -0.0118, -0.0019) rpy=(-0.0024, -0.0054, 0.
         armor_support_frame_2 -> armor_2  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
       chassis -> armor_support_frame_3  [static]  xyz=(0.0000, -0.1160, 0.0610) rpy=(0.0000, 0.0000, -1.5708)
         armor_support_frame_3 -> armor_3  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
-      chassis -> front_left_wheel  [dynamic]  xyz=(0.2070, 0.1940, 0.0000) rpy=(0.0000, 0.0001, 0.0000)
+      chassis -> front_left_wheel  [dynamic]  xyz=(0.2070, 0.1940, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
       chassis -> front_mid360  [static]  xyz=(0.1600, 0.0000, 0.1800) rpy=(0.5236, 0.0000, 1.5708)
-      chassis -> front_right_wheel  [dynamic]  xyz=(0.2070, -0.1940, 0.0000) rpy=(0.0000, 0.0001, 0.0000)
+      chassis -> front_right_wheel  [dynamic]  xyz=(0.2070, -0.1940, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
       chassis -> front_rplidar_a2  [static]  xyz=(0.1550, 0.0000, 0.1000) rpy=(0.0000, 0.0000, 0.0000)
       chassis -> gimbal_yaw_odom  [dynamic]  xyz=(0.0000, 0.0000, 0.1376) rpy=(0.0000, 0.0000, -0.0000)
         gimbal_yaw_odom -> gimbal_pitch_odom  [static]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, 0.0000, 0.0000)
           gimbal_pitch_odom -> gimbal_yaw  [dynamic]  xyz=(0.0000, 0.0000, -0.1600) rpy=(0.0000, 0.0000, 0.0000)
-            gimbal_yaw -> gimbal_pitch  [dynamic]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, -0.1000, 0.0000)
+            gimbal_yaw -> gimbal_pitch  [dynamic]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, -0.0000, 0.0000)
               gimbal_pitch -> speed_monitor  [static]  xyz=(0.0700, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
-            gimbal_yaw -> gimbal_yaw_fake  [dynamic]  xyz=(0.0000, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0001)
+            gimbal_yaw -> gimbal_yaw_fake  [dynamic]  xyz=(0.0000, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
       chassis -> light_indicator  [static]  xyz=(-0.2070, 0.0000, 0.1000) rpy=(0.0000, 0.0000, 0.0000)
-      chassis -> rear_left_wheel  [dynamic]  xyz=(-0.2070, 0.1940, 0.0000) rpy=(0.0000, 0.0001, 0.0000)
-      chassis -> rear_right_wheel  [dynamic]  xyz=(-0.2070, -0.1940, 0.0000) rpy=(0.0000, 0.0001, 0.0000)
+      chassis -> rear_left_wheel  [dynamic]  xyz=(-0.2070, 0.1940, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
+      chassis -> rear_right_wheel  [dynamic]  xyz=(-0.2070, -0.1940, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
 
 Edges: 24, roots: map
 Static edges: 14
@@ -47,7 +47,7 @@ Edge message counts (during 2.0s):
   gimbal_pitch -> speed_monitor: 0
   gimbal_pitch_odom -> gimbal_yaw: 23
   gimbal_yaw -> gimbal_pitch: 23
-  gimbal_yaw -> gimbal_yaw_fake: 102
+  gimbal_yaw -> gimbal_yaw_fake: 100
   gimbal_yaw_odom -> gimbal_pitch_odom: 0
   map -> odom: 41
-  odom -> base_footprint: 14
+  odom -> base_footprint: 7

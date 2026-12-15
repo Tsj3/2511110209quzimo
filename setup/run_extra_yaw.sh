@@ -1,7 +1,8 @@
 #!/bin/bash
 # Extra test: arbitrary goal yaw (90 deg) with controller rotation enabled.
-# Uses config/nav2_params_rotation.yaml (identical to nav2_params.yaml
-# except FollowPath.enable_rotation=true) so the main tasks keep the
+# Uses config/nav2_params_rotation.yaml (nav2_params.yaml +
+# enable_rotation=true and gentler rotation PID/angular caps, generated
+# by scripts/make_rotation_params.py) so the main tasks keep the
 # upstream rotation-off configuration. The physical chassis pose
 # (base_footprint) is the success criterion; see README.
 set -euo pipefail

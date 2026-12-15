@@ -169,6 +169,13 @@ def main():
     counts = node.counts
     node.destroy_node()
     rclpy.shutdown()
+    if len(edges) < args.min_edges:
+        print(f"ERROR: only {len(edges)} edges < --min-edges {args.min_edges}",
+              file=sys.stderr)
+        return 1
+    if not args.no_require_static and not any(e["static"] for e in edges.values()):
+        print("ERROR: no static TF edge observed", file=sys.stderr)
+        return 1
 
     roots, children, parents = build_tree(edges)
     static_edges = sum(1 for e in edges.values() if e["static"])
@@ -200,4 +207,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

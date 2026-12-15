@@ -7,8 +7,9 @@ to publish on <ns>/sim_tf and <ns>/sim_tf_static. This node subscribes to those
 topics and republishes the allowed transforms on <ns>/tf and <ns>/tf_static.
 
 Usage:
-  ros2 run ... tf_gate.py --block ""                 # pass everything (baseline)
-  ros2 run ... tf_gate.py --block "armor_0,..."     # task 2: stop list
+  tf_gate.py --block ""                 # relay everything (task 1 baseline;
+                                        # task 2 also relays, source-pruned)
+  tf_gate.py --block "armor_0,..."     # fallback/comparison filtering
 """
 import argparse
 import sys

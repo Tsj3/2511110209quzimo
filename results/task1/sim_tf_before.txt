@@ -15,7 +15,7 @@ base_footprint -> chassis  [static]  xyz=(0.0000, 0.0000, 0.0760) rpy=(0.0000, 0
   chassis -> gimbal_yaw_odom  [dynamic]  xyz=(0.0000, 0.0000, 0.1376) rpy=(0.0000, 0.0000, -0.0000)
     gimbal_yaw_odom -> gimbal_pitch_odom  [static]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, 0.0000, 0.0000)
       gimbal_pitch_odom -> gimbal_yaw  [dynamic]  xyz=(0.0000, 0.0000, -0.1600) rpy=(0.0000, 0.0000, 0.0000)
-        gimbal_yaw -> gimbal_pitch  [dynamic]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, -0.1000, 0.0000)
+        gimbal_yaw -> gimbal_pitch  [dynamic]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, -0.0000, 0.0000)
           gimbal_pitch -> speed_monitor  [static]  xyz=(0.0700, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
   chassis -> light_indicator  [static]  xyz=(-0.2070, 0.0000, 0.1000) rpy=(0.0000, 0.0000, 0.0000)
   chassis -> rear_left_wheel  [dynamic]  xyz=(-0.2070, 0.1940, 0.0000) rpy=(0.0000, 0.0000, 0.0000)

@@ -18,13 +18,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 
-ARTIFACTS = [
-    "task1/run.json", "task1/tf_before.json", "task1/sim_tf_before.json",
-    "task2/run.json", "task2/tf_after.json", "task2/sim_tf_after.json",
-    "task3/run.json", "task3_timeout/run.json",
-    "task3_timeout_sim/run.json", "task3_failure/run.json",
-    "extra_yaw/run.json",
-]
+# Every file under results/ except the manifest itself (run.json, TF
+# txt/dot/json exports, ...), so no recorded artifact can be quietly
+# substituted after the unified run.
+def artifacts():
+    return sorted(
+        str(path.relative_to(RESULTS))
+        for path in RESULTS.rglob("*")
+        if path.is_file() and path.name != "manifest.json"
+    )
 
 
 def sha256_file(path):
@@ -48,7 +50,7 @@ def main():
         print("NAV_RUN_ID not set; refusing to write manifest", file=sys.stderr)
         return 1
     files = {}
-    for rel in ARTIFACTS:
+    for rel in artifacts():
         path = RESULTS / rel
         if not path.exists():
             print(f"missing artifact: {rel}", file=sys.stderr)

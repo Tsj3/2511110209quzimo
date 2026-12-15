@@ -20,6 +20,7 @@ import nav_task  # noqa: E402
 import patch_sim  # noqa: E402
 import tf_gate  # noqa: E402
 import verify_results  # noqa: E402
+import write_manifest  # noqa: E402
 
 
 class TestTfGate(unittest.TestCase):
@@ -65,6 +66,10 @@ class TestNavTaskPure(unittest.TestCase):
         self.assertEqual(nav_task.parse_waypoints(""), [])
         with self.assertRaises(ValueError):
             nav_task.parse_waypoints("1.0,2.0")
+        with self.assertRaises(ValueError):
+            nav_task.parse_waypoints("nan,0.0,0.0")
+        with self.assertRaises(ValueError):
+            nav_task.parse_waypoints("inf,0.0,0.0")
 
     def test_pose_error_calc(self):
         pe, ye = nav_task.pose_error_calc(1.5, 0.0, 0.0,
@@ -152,7 +157,7 @@ class TestPruneDescription(unittest.TestCase):
 
 
 class TestRotationParams(unittest.TestCase):
-    def test_make_only_flips_enable_rotation(self):
+    def test_make_applies_documented_replacements_only(self):
         src = (ROOT / "config/nav2_params.yaml").read_text(encoding="utf-8")
         out = make_rotation_params.make(src)
         self.assertEqual(out.count("      enable_rotation: true"), 1)
@@ -182,3 +187,14 @@ class TestFailureParams(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestManifestArtifacts(unittest.TestCase):
+    def test_artifacts_cover_all_result_files(self):
+        arts = write_manifest.artifacts()
+        # TF txt/dot exports must be covered too, not only JSON.
+        for rel in ("task1/run.json", "task1/tf_before.txt",
+                    "task1/tf_before.dot", "task2/sim_tf_after.txt",
+                    "extra_yaw/run.json"):
+            self.assertIn(rel, arts)
+        self.assertNotIn("manifest.json", arts)
