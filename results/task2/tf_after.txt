@@ -1,0 +1,20 @@
+TF tree (parent -> child):
+map -> odom  [dynamic]  xyz=(0.0036, -0.0116, 0.0021) rpy=(-0.0026, -0.0044, 0.0006)
+  odom -> base_footprint  [dynamic]  xyz=(0.0005, 0.0000, -0.0004) rpy=(0.0000, 0.0000, -0.0000)
+    base_footprint -> chassis  [static]  xyz=(0.0000, 0.0000, 0.0760) rpy=(0.0000, 0.0000, 0.0000)
+      chassis -> front_mid360  [static]  xyz=(0.1600, 0.0000, 0.1800) rpy=(0.5236, 0.0000, 1.5708)
+      chassis -> gimbal_yaw_odom  [dynamic]  xyz=(0.0000, 0.0000, 0.1376) rpy=(0.0000, 0.0000, -0.0000)
+        gimbal_yaw_odom -> gimbal_pitch_odom  [static]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, 0.0000, 0.0000)
+          gimbal_pitch_odom -> gimbal_yaw  [dynamic]  xyz=(0.0000, 0.0000, -0.1600) rpy=(0.0000, 0.0000, 0.0000)
+            gimbal_yaw -> gimbal_yaw_fake  [dynamic]  xyz=(0.0000, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
+
+Edges: 8, roots: map
+Edge message counts (during 2.0s):
+  base_footprint -> chassis: 1
+  chassis -> front_mid360: 1
+  chassis -> gimbal_yaw_odom: 18
+  gimbal_pitch_odom -> gimbal_yaw: 18
+  gimbal_yaw -> gimbal_yaw_fake: 32
+  gimbal_yaw_odom -> gimbal_pitch_odom: 1
+  map -> odom: 12
+  odom -> base_footprint: 3

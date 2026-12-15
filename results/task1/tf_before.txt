@@ -1,0 +1,52 @@
+TF tree (parent -> child):
+map -> odom  [dynamic]  xyz=(-0.0136, -0.0076, 0.0596) rpy=(-0.0022, -0.0001, -0.0006)
+  odom -> base_footprint  [dynamic]  xyz=(0.2681, 0.0022, -0.0350) rpy=(0.0005, -0.0020, 0.0006)
+    base_footprint -> chassis  [static]  xyz=(0.0000, 0.0000, 0.0760) rpy=(0.0000, 0.0000, 0.0000)
+      chassis -> armor_support_frame_0  [static]  xyz=(0.1970, 0.0000, 0.0610) rpy=(0.0000, 0.0000, 0.0000)
+        armor_support_frame_0 -> armor_0  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
+      chassis -> armor_support_frame_1  [static]  xyz=(0.0000, 0.1160, 0.0610) rpy=(0.0000, 0.0000, 1.5708)
+        armor_support_frame_1 -> armor_1  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
+      chassis -> armor_support_frame_2  [static]  xyz=(-0.1970, 0.0000, 0.0610) rpy=(0.0000, 0.0000, 3.1400)
+        armor_support_frame_2 -> armor_2  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
+      chassis -> armor_support_frame_3  [static]  xyz=(0.0000, -0.1160, 0.0610) rpy=(0.0000, 0.0000, -1.5708)
+        armor_support_frame_3 -> armor_3  [static]  xyz=(0.0750, 0.0000, -0.0710) rpy=(0.0000, -0.2620, 0.0000)
+      chassis -> front_left_wheel  [dynamic]  xyz=(0.2070, 0.1940, 0.0000) rpy=(3.1416, -0.3446, 3.1416)
+      chassis -> front_mid360  [static]  xyz=(0.1600, 0.0000, 0.1800) rpy=(0.5236, 0.0000, 1.5708)
+      chassis -> front_right_wheel  [dynamic]  xyz=(0.2070, -0.1940, 0.0000) rpy=(3.1416, -0.3446, 3.1416)
+      chassis -> front_rplidar_a2  [static]  xyz=(0.1550, 0.0000, 0.1000) rpy=(0.0000, 0.0000, 0.0000)
+      chassis -> gimbal_yaw_odom  [dynamic]  xyz=(0.0000, 0.0000, 0.1376) rpy=(0.0000, 0.0000, -0.0000)
+        gimbal_yaw_odom -> gimbal_pitch_odom  [static]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, 0.0000, 0.0000)
+          gimbal_pitch_odom -> gimbal_yaw  [dynamic]  xyz=(0.0000, 0.0000, -0.1600) rpy=(0.0000, 0.0000, 0.0000)
+            gimbal_yaw -> gimbal_pitch  [dynamic]  xyz=(0.0000, 0.0000, 0.1600) rpy=(0.0000, -0.0000, 0.0000)
+              gimbal_pitch -> speed_monitor  [static]  xyz=(0.0700, 0.0000, 0.0000) rpy=(0.0000, 0.0000, 0.0000)
+            gimbal_yaw -> gimbal_yaw_fake  [dynamic]  xyz=(0.0000, 0.0000, 0.0000) rpy=(0.0000, 0.0000, -0.0006)
+      chassis -> light_indicator  [static]  xyz=(-0.2070, 0.0000, 0.1000) rpy=(0.0000, 0.0000, 0.0000)
+      chassis -> rear_left_wheel  [dynamic]  xyz=(-0.2070, 0.1940, 0.0000) rpy=(3.1416, -0.3446, 3.1416)
+      chassis -> rear_right_wheel  [dynamic]  xyz=(-0.2070, -0.1940, 0.0000) rpy=(3.1416, -0.3446, 3.1416)
+
+Edges: 24, roots: map
+Edge message counts (during 2.0s):
+  armor_support_frame_0 -> armor_0: 1
+  armor_support_frame_1 -> armor_1: 1
+  armor_support_frame_2 -> armor_2: 1
+  armor_support_frame_3 -> armor_3: 1
+  base_footprint -> chassis: 1
+  chassis -> armor_support_frame_0: 1
+  chassis -> armor_support_frame_1: 1
+  chassis -> armor_support_frame_2: 1
+  chassis -> armor_support_frame_3: 1
+  chassis -> front_left_wheel: 24
+  chassis -> front_mid360: 1
+  chassis -> front_right_wheel: 24
+  chassis -> front_rplidar_a2: 1
+  chassis -> gimbal_yaw_odom: 24
+  chassis -> light_indicator: 1
+  chassis -> rear_left_wheel: 24
+  chassis -> rear_right_wheel: 24
+  gimbal_pitch -> speed_monitor: 1
+  gimbal_pitch_odom -> gimbal_yaw: 24
+  gimbal_yaw -> gimbal_pitch: 24
+  gimbal_yaw -> gimbal_yaw_fake: 56
+  gimbal_yaw_odom -> gimbal_pitch_odom: 1
+  map -> odom: 22
+  odom -> base_footprint: 7

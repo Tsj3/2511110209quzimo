@@ -1,0 +1,32 @@
+# 项目统一仿真配置（三项任务共用）
+simulation:
+  world: rmuc_2025                         # SMBU 原仿真地图 rmuc_2025.pgm
+  map_resolution: 0.05                     # m / pixel
+  map_origin: [-3.58, -9.44, 0.0]          # map 坐标系下栅格左下角
+  map_image: rmuc_2025.pgm                 # 与 pb2025_sentry_nav 上游一致
+  robot_name: red_standard_robot1
+  namespace: /red_standard_robot1
+  world_spawn_pose: [3.4, 9.5, 0.28, 0.0]  # Gazebo world 下 spawn 位姿 (x, y, z, yaw)
+  initial_pose_map: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # small_gicp init_pose [x,y,z,r,p,y]
+  initial_frame: map
+  robot_frame: base_footprint              # 记录机器人实际停止位姿的坐标系
+  nav_base_frame: gimbal_yaw_fake          # Nav2 控制/代价地图使用的基座系
+
+navigation:
+  goal_frame: map                          # 目标点坐标系（三项任务相同）
+  position_tolerance_m: 0.15               # nav2 controller_server SimpleGoalChecker.xy_goal_tolerance
+  heading_tolerance_rad: 0.15              # 本项目收紧后的 yaw_goal_tolerance（上游 6.28 rad 关闭了朝向约束）
+  single_point_timeout_s: 60.0             # 单点超时（墙钟秒）
+  waypoint_timeout_s: 60.0                 # 每个路点的超时（墙钟秒）
+  waypoint_pause_ms: 200                   # Nav2 waypoint_follower WaitAtWaypoint 参数（上游原值）
+  stop_on_failure: true                    # 上游 1.3.2 为 false；任务要求失败即停
+
+task1:
+  goal: {x: 1.5, y: 0.0, yaw: 0.0}         # 空旷区域，距障碍物 > 1 m
+
+task3:
+  waypoints:
+    - {x: 0.5, y: 0.0, yaw: 0.0}           # 靠近起点
+    - {x: 1.5, y: 0.2, yaw: 0.0}           # 向前
+    - {x: 1.2, y: 1.4, yaw: 0.0}           # 第一次转弯（向右上）
+    - {x: 0.8, y: 0.8, yaw: 0.0}           # 第二次转弯（折返左下）

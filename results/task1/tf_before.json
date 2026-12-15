@@ -1,0 +1,537 @@
+{
+  "roots": [
+    "map"
+  ],
+  "edges": [
+    {
+      "parent": "armor_support_frame_0",
+      "child": "armor_0",
+      "translation": [
+        0.075,
+        0.0,
+        -0.071
+      ],
+      "rotation_xyzw": [
+        0.0,
+        -0.13062563953108347,
+        0.0,
+        0.9914317638128686
+      ],
+      "rpy_rad": [
+        0.0,
+        -0.2620000000000001,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "armor_support_frame_1",
+      "child": "armor_1",
+      "translation": [
+        0.075,
+        0.0,
+        -0.071
+      ],
+      "rotation_xyzw": [
+        0.0,
+        -0.13062563953108347,
+        0.0,
+        0.9914317638128686
+      ],
+      "rpy_rad": [
+        0.0,
+        -0.2620000000000001,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "armor_support_frame_2",
+      "child": "armor_2",
+      "translation": [
+        0.075,
+        0.0,
+        -0.071
+      ],
+      "rotation_xyzw": [
+        0.0,
+        -0.13062563953108347,
+        0.0,
+        0.9914317638128686
+      ],
+      "rpy_rad": [
+        0.0,
+        -0.2620000000000001,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "armor_support_frame_3",
+      "child": "armor_3",
+      "translation": [
+        0.075,
+        0.0,
+        -0.071
+      ],
+      "rotation_xyzw": [
+        0.0,
+        -0.13062563953108347,
+        0.0,
+        0.9914317638128686
+      ],
+      "rpy_rad": [
+        0.0,
+        -0.2620000000000001,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "base_footprint",
+      "child": "chassis",
+      "translation": [
+        0.0,
+        0.0,
+        0.076
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "armor_support_frame_0",
+      "translation": [
+        0.197,
+        0.0,
+        0.061
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "armor_support_frame_1",
+      "translation": [
+        0.0,
+        0.116,
+        0.061
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.7071080798594737,
+        0.7071054825112364
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        1.5708000000000002
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "armor_support_frame_2",
+      "translation": [
+        -0.197,
+        0.0,
+        0.061
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.9999996829318346,
+        0.0007963267107332633
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        3.14
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "armor_support_frame_3",
+      "translation": [
+        0.0,
+        -0.116,
+        0.061
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        -0.7071080798594737,
+        0.7071054825112364
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        -1.5708000000000002
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "front_left_wheel",
+      "translation": [
+        0.207,
+        0.194,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.9851894181538303,
+        0.0,
+        -0.17146956102386582
+      ],
+      "rpy_rad": [
+        3.141592653589793,
+        -0.3446422587576289,
+        3.141592653589793
+      ],
+      "static": false
+    },
+    {
+      "parent": "chassis",
+      "child": "front_mid360",
+      "translation": [
+        0.16,
+        0.0,
+        0.18
+      ],
+      "rotation_xyzw": [
+        0.18301270189221933,
+        0.1830127018922193,
+        0.6830127018922193,
+        0.6830127018922194
+      ],
+      "rpy_rad": [
+        0.5235987755982989,
+        0.0,
+        1.5707963267948966
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "front_right_wheel",
+      "translation": [
+        0.207,
+        -0.194,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.9851893025853077,
+        0.0,
+        -0.17147022502893902
+      ],
+      "rpy_rad": [
+        3.141592653589793,
+        -0.34464360673214,
+        3.141592653589793
+      ],
+      "static": false
+    },
+    {
+      "parent": "chassis",
+      "child": "front_rplidar_a2",
+      "translation": [
+        0.155,
+        0.0,
+        0.1
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "gimbal_yaw_odom",
+      "translation": [
+        0.0,
+        0.0,
+        0.1376
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        -1.7098528619550619e-07,
+        0.9999999999999853
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        -3.41970572391014e-07
+      ],
+      "static": false
+    },
+    {
+      "parent": "chassis",
+      "child": "light_indicator",
+      "translation": [
+        -0.207,
+        0.0,
+        0.1
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "rear_left_wheel",
+      "translation": [
+        -0.207,
+        0.194,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.9851900926673983,
+        0.0,
+        -0.1714656855175491
+      ],
+      "rpy_rad": [
+        3.141592653589793,
+        -0.3446343912249116,
+        3.141592653589793
+      ],
+      "static": false
+    },
+    {
+      "parent": "chassis",
+      "child": "rear_right_wheel",
+      "translation": [
+        -0.207,
+        -0.194,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.9851894180434637,
+        0.0,
+        -0.17146956165798433
+      ],
+      "rpy_rad": [
+        3.141592653589793,
+        -0.3446422600449316,
+        3.141592653589793
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_pitch",
+      "child": "speed_monitor",
+      "translation": [
+        0.07,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "gimbal_pitch_odom",
+      "child": "gimbal_yaw",
+      "translation": [
+        0.0,
+        0.0,
+        -0.16
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        1.7026881115666568e-07,
+        0.9999999999999853
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        3.4053762231333295e-07
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_yaw",
+      "child": "gimbal_pitch",
+      "translation": [
+        0.0,
+        0.0,
+        0.16
+      ],
+      "rotation_xyzw": [
+        0.0,
+        -3.795732586772166e-08,
+        0.0,
+        0.9999999999999991
+      ],
+      "rpy_rad": [
+        0.0,
+        -7.591465173544334e-08,
+        0.0
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_yaw",
+      "child": "gimbal_yaw_fake",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        -0.0002944419001778059,
+        0.9999999566519828
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        -0.0005888838088645936
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_yaw_odom",
+      "child": "gimbal_pitch_odom",
+      "translation": [
+        0.0,
+        0.0,
+        0.16
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "map",
+      "child": "odom",
+      "translation": [
+        -0.01356810911850252,
+        -0.0075630744614815825,
+        0.05960659474871681
+      ],
+      "rotation_xyzw": [
+        -0.0011213349169991696,
+        -5.9494825852977486e-05,
+        -0.0003236748072570415,
+        0.9999993171512612
+      ],
+      "rpy_rad": [
+        -0.002242631684558934,
+        -0.00011971546646623818,
+        -0.0006472157950440616
+      ],
+      "static": false
+    },
+    {
+      "parent": "odom",
+      "child": "base_footprint",
+      "translation": [
+        0.2680587305127681,
+        0.002205814623798568,
+        -0.03495995227912929
+      ],
+      "rotation_xyzw": [
+        0.0002285963521882607,
+        -0.001010781596848233,
+        0.00029467323544628233,
+        0.9999994196158094
+      ],
+      "rpy_rad": [
+        0.0004565976874446483,
+        -0.0020216981200683725,
+        0.0005888852443736099
+      ],
+      "static": false
+    }
+  ],
+  "counts": {
+    "armor_support_frame_0->armor_0": 1,
+    "armor_support_frame_1->armor_1": 1,
+    "armor_support_frame_2->armor_2": 1,
+    "armor_support_frame_3->armor_3": 1,
+    "chassis->armor_support_frame_0": 1,
+    "chassis->armor_support_frame_1": 1,
+    "chassis->armor_support_frame_2": 1,
+    "chassis->armor_support_frame_3": 1,
+    "base_footprint->chassis": 1,
+    "chassis->front_mid360": 1,
+    "chassis->front_rplidar_a2": 1,
+    "gimbal_yaw_odom->gimbal_pitch_odom": 1,
+    "chassis->light_indicator": 1,
+    "gimbal_pitch->speed_monitor": 1,
+    "chassis->front_left_wheel": 24,
+    "chassis->front_right_wheel": 24,
+    "gimbal_yaw->gimbal_pitch": 24,
+    "gimbal_pitch_odom->gimbal_yaw": 24,
+    "chassis->gimbal_yaw_odom": 24,
+    "chassis->rear_left_wheel": 24,
+    "chassis->rear_right_wheel": 24,
+    "odom->base_footprint": 7,
+    "gimbal_yaw->gimbal_yaw_fake": 56,
+    "map->odom": 22
+  }
+}

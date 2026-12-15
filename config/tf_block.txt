@@ -1,0 +1,1 @@
+armor_support_frame_0,armor_support_frame_1,armor_support_frame_2,armor_support_frame_3,armor_0,armor_1,armor_2,armor_3,front_left_wheel,front_right_wheel,rear_left_wheel,rear_right_wheel,front_rplidar_a2,light_indicator,gimbal_pitch,speed_monitor

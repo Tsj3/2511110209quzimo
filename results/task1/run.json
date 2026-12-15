@@ -1,0 +1,44 @@
+{
+  "task": "single",
+  "frame": "map",
+  "robot_frame": "base_footprint",
+  "goal": {
+    "x": 1.5,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "tolerances": {
+    "xy_m": 0.15,
+    "yaw_rad": 0.15,
+    "timeout_s": 60.0
+  },
+  "initial_pose": {
+    "x": 0.0038880539259479934,
+    "y": -0.011560199047243475,
+    "z": 0.0017552637430705374,
+    "yaw": 0.0005958769944258797,
+    "yaw_deg": 0.03414123688954339,
+    "stamp_s": 49.500000099,
+    "frame": "base_footprint"
+  },
+  "final_pose": {
+    "x": 1.420327638282955,
+    "y": -0.010799925081483384,
+    "z": 0.010598140924795371,
+    "yaw": 0.0005703850989933427,
+    "yaw_deg": 0.0326806588694702,
+    "stamp_s": 53.750000099,
+    "frame": "base_footprint"
+  },
+  "position_error_m": 0.08040101742725214,
+  "heading_error_rad": 0.0005703850989933427,
+  "heading_error_deg": 0.0326806588694702,
+  "elapsed_sim_s": 3.5919999999999987,
+  "elapsed_wall_s": 6.412856296999962,
+  "action_accepted": true,
+  "action_status": "succeeded",
+  "action_succeeded": true,
+  "timed_out": false,
+  "within_tolerance": true,
+  "result": "success"
+}

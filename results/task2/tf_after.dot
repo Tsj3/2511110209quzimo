@@ -1,0 +1,12 @@
+digraph tf_tree {
+  rankdir=LR;
+  node [shape=box];
+  "base_footprint" -> "chassis" style=dashed;
+  "chassis" -> "front_mid360" style=dashed;
+  "chassis" -> "gimbal_yaw_odom";
+  "gimbal_pitch_odom" -> "gimbal_yaw";
+  "gimbal_yaw" -> "gimbal_yaw_fake";
+  "gimbal_yaw_odom" -> "gimbal_pitch_odom" style=dashed;
+  "map" -> "odom";
+  "odom" -> "base_footprint";
+}

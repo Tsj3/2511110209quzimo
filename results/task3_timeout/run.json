@@ -1,0 +1,119 @@
+{
+  "task": "waypoints",
+  "frame": "map",
+  "robot_frame": "base_footprint",
+  "goals": [
+    {
+      "x": 0.5,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "x": 1.5,
+      "y": 0.2,
+      "yaw": 0.0
+    },
+    {
+      "x": 1.2,
+      "y": 1.4,
+      "yaw": 0.0
+    },
+    {
+      "x": 0.8,
+      "y": 0.8,
+      "yaw": 0.0
+    }
+  ],
+  "tolerances": {
+    "xy_m": 0.15,
+    "yaw_rad": 0.15,
+    "timeout_s_per_waypoint": 2.0
+  },
+  "initial_pose": {
+    "x": 0.004346273436455487,
+    "y": -0.011422669444283143,
+    "z": 0.0016282893052484745,
+    "yaw": 0.0005896663150807862,
+    "yaw_deg": 0.033785391175160454,
+    "stamp_s": 10.600000099,
+    "frame": "base_footprint"
+  },
+  "final_pose": {
+    "x": 0.2519177511709697,
+    "y": -0.004479744618705069,
+    "z": 0.027843587584310617,
+    "yaw": -0.00019118985554082135,
+    "yaw_deg": -0.01095437180820496,
+    "stamp_s": 13.150000099,
+    "frame": "base_footprint"
+  },
+  "waypoints": [
+    {
+      "index": 0,
+      "goal": {
+        "x": 0.5,
+        "y": 0.0,
+        "yaw": 0.0
+      },
+      "result": "timeout",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    },
+    {
+      "index": 1,
+      "goal": {
+        "x": 1.5,
+        "y": 0.2,
+        "yaw": 0.0
+      },
+      "result": "not_attempted",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    },
+    {
+      "index": 2,
+      "goal": {
+        "x": 1.2,
+        "y": 1.4,
+        "yaw": 0.0
+      },
+      "result": "not_attempted",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    },
+    {
+      "index": 3,
+      "goal": {
+        "x": 0.8,
+        "y": 0.8,
+        "yaw": 0.0
+      },
+      "result": "not_attempted",
+      "position_error_m": null,
+      "heading_error_rad": null,
+      "heading_error_deg": null,
+      "elapsed_sim_s": null,
+      "elapsed_wall_s": null,
+      "arrival_pose": null
+    }
+  ],
+  "action_status": "canceled",
+  "missed_waypoints": [],
+  "timed_out_index": 0,
+  "elapsed_sim_s": 1.7940000000000005,
+  "elapsed_wall_s": 3.0393117900002835,
+  "all_success": false,
+  "result": "failed"
+}

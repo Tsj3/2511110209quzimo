@@ -1,0 +1,185 @@
+{
+  "roots": [
+    "map"
+  ],
+  "edges": [
+    {
+      "parent": "base_footprint",
+      "child": "chassis",
+      "translation": [
+        0.0,
+        0.0,
+        0.076
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "front_mid360",
+      "translation": [
+        0.16,
+        0.0,
+        0.18
+      ],
+      "rotation_xyzw": [
+        0.18301270189221933,
+        0.1830127018922193,
+        0.6830127018922193,
+        0.6830127018922194
+      ],
+      "rpy_rad": [
+        0.5235987755982989,
+        0.0,
+        1.5707963267948966
+      ],
+      "static": true
+    },
+    {
+      "parent": "chassis",
+      "child": "gimbal_yaw_odom",
+      "translation": [
+        0.0,
+        0.0,
+        0.1376
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        -4.494082860454831e-07,
+        0.999999999999899
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        -8.988165720909964e-07
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_pitch_odom",
+      "child": "gimbal_yaw",
+      "translation": [
+        0.0,
+        0.0,
+        -0.16
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        4.4793837697217774e-07,
+        0.9999999999998996
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        8.958767539443854e-07
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_yaw",
+      "child": "gimbal_yaw_fake",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        4.573381434646869e-06,
+        0.9999999999895421
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        9.146762869325624e-06
+      ],
+      "static": false
+    },
+    {
+      "parent": "gimbal_yaw_odom",
+      "child": "gimbal_pitch_odom",
+      "translation": [
+        0.0,
+        0.0,
+        0.16
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "static": true
+    },
+    {
+      "parent": "map",
+      "child": "odom",
+      "translation": [
+        0.0036387643091998364,
+        -0.011627032524508056,
+        0.0020654343925247225
+      ],
+      "rotation_xyzw": [
+        -0.0012798560647141039,
+        -0.002224713539884696,
+        0.00029772528805313623,
+        0.9999966619833148
+      ],
+      "rpy_rad": [
+        -0.0025610564340663483,
+        -0.004448664810100057,
+        0.0006011491994692052
+      ],
+      "static": false
+    },
+    {
+      "parent": "odom",
+      "child": "base_footprint",
+      "translation": [
+        0.0005215565344396378,
+        4.313777635712014e-05,
+        -0.00042877731998547386
+      ],
+      "rotation_xyzw": [
+        5.029163211429523e-06,
+        3.913274632334376e-06,
+        -4.57193289670469e-06,
+        0.9999999999692456
+      ],
+      "rpy_rad": [
+        1.0058290640569318e-05,
+        7.826595250501414e-06,
+        -9.143826432542004e-06
+      ],
+      "static": false
+    }
+  ],
+  "counts": {
+    "gimbal_pitch_odom->gimbal_yaw": 18,
+    "chassis->gimbal_yaw_odom": 18,
+    "base_footprint->chassis": 1,
+    "chassis->front_mid360": 1,
+    "gimbal_yaw_odom->gimbal_pitch_odom": 1,
+    "map->odom": 12,
+    "gimbal_yaw->gimbal_yaw_fake": 32,
+    "odom->base_footprint": 3
+  }
+}
