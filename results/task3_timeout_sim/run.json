@@ -30,21 +30,21 @@
     "timeout_s_per_waypoint": 2.0
   },
   "initial_pose": {
-    "x": 0.0038183969282867282,
-    "y": -0.011185408598409594,
-    "z": 0.001532969355613081,
-    "yaw": 0.0005728169310168802,
-    "yaw_deg": 0.03281999258090366,
-    "stamp_s": 1.050000099,
+    "x": -0.012795781799693694,
+    "y": -0.01270111065093427,
+    "z": -0.0008270578186569377,
+    "yaw": 0.0007503743381624832,
+    "yaw_deg": 0.04299328263163271,
+    "stamp_s": 1.250000099,
     "frame": "base_footprint"
   },
   "final_pose": {
-    "x": 0.4413113117796329,
-    "y": -0.008873272966104642,
-    "z": 0.014187002912332842,
-    "yaw": 0.0005227353210513768,
-    "yaw_deg": 0.02995052769865998,
-    "stamp_s": 3.950000099,
+    "x": 1.228987724247267,
+    "y": 0.04574421602114454,
+    "z": 0.011376188731091252,
+    "yaw": 0.005652135761645265,
+    "yaw_deg": 0.32384352437723474,
+    "stamp_s": 7.750000099,
     "frame": "base_footprint"
   },
   "waypoints": [
@@ -55,14 +55,22 @@
         "y": 0.0,
         "yaw": 0.0
       },
-      "result": "timeout",
-      "position_error_m": null,
-      "heading_error_rad": null,
-      "heading_error_deg": null,
-      "elapsed_sim_s": null,
-      "elapsed_wall_s": null,
-      "arrival_pose": null,
-      "error_basis": null
+      "result": "success",
+      "position_error_m": 0.012452380043202189,
+      "heading_error_rad": -0.001170521021866257,
+      "heading_error_deg": -0.06706591438427686,
+      "elapsed_sim_s": 3.492,
+      "elapsed_wall_s": 7.0367113430000074,
+      "arrival_pose": {
+        "x": 0.4888396003871012,
+        "y": -0.005523336783208955,
+        "z": 0.02015038582380041,
+        "yaw": -0.001170521021866257,
+        "yaw_deg": -0.06706591438427686,
+        "stamp_s": 4.750000099,
+        "frame": "base_footprint"
+      },
+      "error_basis": "completion_pose"
     },
     {
       "index": 1,
@@ -71,7 +79,7 @@
         "y": 0.2,
         "yaw": 0.0
       },
-      "result": "not_attempted",
+      "result": "timeout",
       "position_error_m": null,
       "heading_error_rad": null,
       "heading_error_deg": null,
@@ -115,16 +123,16 @@
   ],
   "action_status": "canceled",
   "missed_waypoints": [],
-  "timed_out_index": 0,
-  "failure_index": 0,
-  "elapsed_sim_s": 2.55,
-  "elapsed_wall_s": 4.986028723000004,
+  "timed_out_index": 1,
+  "failure_index": 1,
+  "elapsed_sim_s": 5.978,
+  "elapsed_wall_s": 12.285718423999981,
   "all_success": false,
   "result": "failed",
   "meta": {
-    "started_at": "2026-12-15T12:04:43.273494+00:00",
-    "run_id": "20261215T200123-4940",
-    "nav_task_sha256": "1aa3b90f0584190e6041dba0d5f30df39bcca4a554db35d3e69b65121cae6a78",
+    "started_at": "2026-12-15T12:31:04.519540+00:00",
+    "run_id": "20261215T202746-4464",
+    "nav_task_sha256": "494e6dfab3127470df70757865b4e5a2c516e7b4ef60958b3f03fc792827209c",
     "timeout_clock": "sim"
   }
 }

@@ -57,13 +57,13 @@
       "rotation_xyzw": [
         0.0,
         0.0,
-        -6.964604928187448e-10,
+        -6.343502761749258e-10,
         1.0
       ],
       "rpy_rad": [
         0.0,
         0.0,
-        -1.3929209856374896e-09
+        -1.2687005523498515e-09
       ],
       "static": false
     },
@@ -78,13 +78,13 @@
       "rotation_xyzw": [
         0.0,
         0.0,
-        7.401281851864769e-10,
+        6.030353736853235e-10,
         1.0
       ],
       "rpy_rad": [
         0.0,
         0.0,
-        1.4802563703729538e-09
+        1.206070747370647e-09
       ],
       "static": false
     },
@@ -111,7 +111,7 @@
     }
   ],
   "counts": {
-    "gimbal_pitch_odom->gimbal_yaw": 128,
-    "chassis->gimbal_yaw_odom": 128
+    "gimbal_pitch_odom->gimbal_yaw": 22,
+    "chassis->gimbal_yaw_odom": 22
   }
 }

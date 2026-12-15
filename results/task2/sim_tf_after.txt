@@ -10,6 +10,6 @@ Static edges: 3
 Edge message counts (during 2.0s):
   base_footprint -> chassis: 0
   chassis -> front_mid360: 0
-  chassis -> gimbal_yaw_odom: 128
-  gimbal_pitch_odom -> gimbal_yaw: 128
+  chassis -> gimbal_yaw_odom: 22
+  gimbal_pitch_odom -> gimbal_yaw: 22
   gimbal_yaw_odom -> gimbal_pitch_odom: 0

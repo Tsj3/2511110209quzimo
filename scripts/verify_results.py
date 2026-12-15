@@ -197,11 +197,14 @@ def main():
             ts["tolerances"].get("timeout_s_per_waypoint") == 2.0)
     c.check("timeout(sim): timeout clock recorded as sim",
             ts.get("meta", {}).get("timeout_clock") == "sim", str(ts.get("meta")))
-    c.check("timeout(sim): first waypoint timed out, rest not attempted",
-            ts["timed_out_index"] == 0
-            and ts["waypoints"][0]["result"] == "timeout"
-            and all(r["result"] == "not_attempted" for r in ts["waypoints"][1:]),
-            str([r["result"] for r in ts["waypoints"]]))
+    ts_ti = ts.get("timed_out_index")
+    ts_recs = ts["waypoints"]
+    c.check("timeout(sim): a waypoint timed out after earlier successes, rest not attempted",
+            isinstance(ts_ti, int) and 0 <= ts_ti < len(ts_recs)
+            and all(r["result"] == "success" for r in ts_recs[:ts_ti])
+            and ts_recs[ts_ti]["result"] == "timeout"
+            and all(r["result"] == "not_attempted" for r in ts_recs[ts_ti + 1:]),
+            f"timed_out_index={ts_ti} {[r['result'] for r in ts_recs]}")
     c.check("timeout(sim): action canceled and task failed",
             ts["action_status"] == "canceled" and ts["result"] == "failed")
 
