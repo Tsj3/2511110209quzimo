@@ -64,14 +64,17 @@ nav_project/
 │   └── map/rmuc_2025.yaml           # 上游原地图配置
 ├── scripts/
 │   ├── nav_task.py                  # 任务一/二单点、任务三路点运行与记录
-│   ├── tf_export.py                 # TF 树导出（txt/json/dot）
+│   ├── tf_export.py                 # TF 树导出（txt/json/dot，自动等待静态 TF）
 │   ├── tf_gate.py                   # TF 过滤/转发节点
+│   ├── verify_results.py            # 自动验收检查（46 项）
 │   └── status_nav.sh / check_sim.sh / measure_rtf.sh  # 调试辅助
 ├── setup/
 │   ├── prepare_sim_image.sh         # 从官方镜像生成打补丁的 smbu_sim_nav:local
 │   ├── start_sim_container.sh       # 启动仿真容器
 │   ├── start_nav_container.sh       # 启动导航容器（可带 TF_BLOCK）
 │   ├── reset_sim.sh                 # 重置仿真到初始位姿
+│   ├── run_task1.sh / run_task2.sh / run_task3.sh  # 三项任务的一键复现
+│   ├── run_all.sh                   # 一键复现全部任务 + 自动验收
 │   ├── start_sim.sh / start_nav.sh  # 容器内入口脚本
 │   └── patch_sim.py                 # 仿真容器补丁
 ├── docs/
@@ -229,6 +232,25 @@ docker pull ghcr.io/smbu-polarbear-robotics-team/rmu_gazebo_simulator:1.0.0
 docker pull ghcr.io/smbu-polarbear-robotics-team/pb2025_sentry_nav:1.3.2
 ```
 
+### 4.0 一键复现（推荐）
+
+首次先准备本地仿真镜像（只需要一次）：
+
+```bash
+bash <REPO>/setup/prepare_sim_image.sh
+```
+
+之后可用一条命令依次完成三项任务（含重置仿真、启动导航、导出 TF、超时失败测试）：
+
+```bash
+bash <REPO>/setup/run_all.sh
+```
+
+也可以单独复现某一项任务：`setup/run_task1.sh`、`setup/run_task2.sh`、
+`setup/run_task3.sh`。脚本会把运行记录写入 `results/`，`run_all.sh` 结束后自动运行
+`scripts/verify_results.py` 做 46 项验收检查（也可单独在 Windows/WSL 下执行
+`python scripts/verify_results.py`）。
+
 ### 4.1 仿真准备与启动
 
 ```bash
@@ -265,12 +287,14 @@ docker exec smbu_nav bash -lc '
 ```bash
 docker exec smbu_nav bash -lc '
   source /opt/ros/humble/setup.bash; source /root/ros_ws/install/setup.bash;
-  python3 /workspace/scripts/tf_export.py --duration 2 \
+  python3 /workspace/scripts/tf_export.py --duration 2 --static-wait 30 --min-edges 24 \
     --out-prefix /workspace/results/task1/tf_before'
 ```
 
-> 导出请等导航栈启动完成（`Managed nodes are active`）后至少 2 秒再执行，
-> 否则静态 TF（`tf_static`）可能还没转发到导航命名空间。
+> `tf_export.py` 默认会先等待至少一条带 `static` 标记的 `tf_static` 边到达
+> 且边数达到 `--min-edges`（任务一 24、任务二 8），最多等待 `--static-wait 30` 秒，
+> 然后开始 2 秒采集。这样既避免静态 TF 尚未转发完成时漏静态边，也避免重定位
+> `map->odom` 还没发布时漏动态边。每次导出的 `.txt` 中都会打印 `Static edges: N`。
 
 ### 4.3 任务二：停发非核心 TF
 
@@ -283,7 +307,7 @@ bash <REPO>/setup/start_nav_container.sh "$(cat <REPO>/config/tf_block.txt | tr 
 # 导出修改后的 TF 树（8 条变换）
 docker exec smbu_nav bash -lc '
   source /opt/ros/humble/setup.bash; source /root/ros_ws/install/setup.bash;
-  python3 /workspace/scripts/tf_export.py --duration 2 \
+  python3 /workspace/scripts/tf_export.py --duration 2 --static-wait 30 --min-edges 8 \
     --out-prefix /workspace/results/task2/tf_after'
 
 # 用任务一的同一目标点复跑
@@ -333,19 +357,19 @@ docker exec smbu_nav bash -lc '
 
 ### 5.1 任务一：单点导航
 
-- 输入：`map` 系目标点 `(1.5, 0.0, yaw=0.0)`；初始位姿约 `(0.0039, -0.0116, 0.0006)`；
+- 输入：`map` 系目标点 `(1.5, 0.0, yaw=0.0)`；初始位姿约 `(0.0042, -0.0115, 0.0006)`；
   目标位于左侧空旷区，距最近障碍物约 1.2 m。
 - 结果文件：`results/task1/run.json`。
 
 | 字段 | 数值 |
 | --- | --- |
 | 目标点（map） | `(1.5, 0.0, yaw=0.0 rad)` |
-| 初始位姿（map） | `(0.0039, -0.0116, yaw=0.0006 rad)` |
-| 实际停止位姿（map, `base_footprint`） | `(1.4203, -0.0108, yaw=0.0006 rad)` |
-| 位置误差 | `0.0804 m`（≤ 0.15 m） |
-| 朝向误差 | `0.000570 rad` = `0.0327°`（≤ 0.15 rad） |
-| 耗时（仿真时间） | `3.592 s` |
-| 耗时（墙钟） | `6.413 s` |
+| 初始位姿（map） | `(0.0042, -0.0115, yaw=0.0006 rad)` |
+| 实际停止位姿（map, `base_footprint`） | `(1.4164, -0.0107, yaw=0.0004 rad)` |
+| 位置误差 | `0.0843 m`（≤ 0.15 m） |
+| 朝向误差 | `0.000412 rad` = `0.0236°`（≤ 0.15 rad） |
+| 耗时（仿真时间） | `3.504 s` |
+| 耗时（墙钟） | `6.493 s` |
 | 动作结果 | `succeeded`；任务判定 `success` |
 
 ### 5.2 任务二：停发非核心 TF
@@ -360,10 +384,10 @@ docker exec smbu_nav bash -lc '
 | --- | --- | --- |
 | TF 边数 | 24 | 8 |
 | 目标点 | `(1.5, 0.0, yaw=0.0)` | `(1.5, 0.0, yaw=0.0)` |
-| 实际停止位姿 | `(1.4203, -0.0108, yaw=0.0006)` | `(1.4144, -0.0095, yaw=0.0005)` |
-| 位置误差 | `0.0804 m` | `0.0861 m` |
-| 朝向误差 | `0.000570 rad` | `0.000548 rad` |
-| 耗时（仿真 / 墙钟） | `3.592 s / 6.413 s` | `3.566 s / 6.662 s` |
+| 实际停止位姿 | `(1.4164, -0.0107, yaw=0.0004)` | `(1.4237, -0.0090, yaw=0.0006)` |
+| 位置误差 | `0.0843 m` | `0.0769 m` |
+| 朝向误差 | `0.000412 rad` | `0.000563 rad` |
+| 耗时（仿真 / 墙钟） | `3.504 s / 6.493 s` | `3.600 s / 6.312 s` |
 | 动作结果 | `succeeded` / `success` | `succeeded` / `success` |
 
 停发的 16 个子帧：
@@ -383,17 +407,18 @@ docker exec smbu_nav bash -lc '
 
 | 序号 | 路点 (x, y, yaw) | 动作结果 | 位置误差 | 朝向误差 | 耗时（仿真） | 耗时（墙钟） | 实际到达位姿 (x, y) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | `(0.5, 0.0, 0.0)` | `success` | `0.0734 m` | `0.00051 rad` | `16.794 s` | `4.799 s` | `(0.4271, -0.0086)` |
-| 1 | `(1.5, 0.2, 0.0)` | `success` | `0.1257 m` | `0.00116 rad` | `4.096 s` | `7.691 s` | `(1.4621, 0.0802)` |
-| 2 | `(1.2, 1.4, 0.0)` | `success` | `0.1202 m` | `0.00158 rad` | `11.319 s` | `20.822 s` | `(1.1921, 1.2800)` |
-| 3 | `(0.8, 0.8, 0.0)` | `success` | `0.1262 m` | `0.00042 rad` | `2.796 s` | `5.594 s` | `(0.8567, 0.9127)` |
+| 0 | `(0.5, 0.0, 0.0)` | `success` | `0.0924 m` | `0.00051 rad` | `2.684 s` | `4.792 s` | `(0.4081, -0.0095)` |
+| 1 | `(1.5, 0.2, 0.0)` | `success` | `0.1275 m` | `0.00109 rad` | `4.174 s` | `7.759 s` | `(1.4660, 0.0771)` |
+| 2 | `(1.2, 1.4, 0.0)` | `success` | `0.1198 m` | `0.00152 rad` | `10.548 s` | `19.687 s` | `(1.1803, 1.2818)` |
+| 3 | `(0.8, 0.8, 0.0)` | `success` | `0.0776 m` | `0.00055 rad` | `3.252 s` | `5.730 s` | `(0.7957, 0.8775)` |
 
 整条路线：`action_status = succeeded`，`missed_waypoints = []`，`all_success = true`，
-总耗时 `35.005 s`（仿真）/ `38.907 s`（墙钟），最终停在 `(0.8567, 0.9127)`。
+`failure_index = null`，总耗时 `20.658 s`（仿真）/ `37.969 s`（墙钟），最终停在
+`(0.7957, 0.8775, yaw≈0.0005)`。
 
-> 单点仿真耗时累计大于墙钟耗时，原因是 WSL2 下 `point_lio`/Nav2 与软件渲染竞争 CPU，
-> 仿真时钟速率会在 0.5×～1× 之间变化；`run.json` 同时记录 `elapsed_sim_s` 与
-> `elapsed_wall_s`，两者都是真实观测值。复现时允许因主机负载产生的耗时波动。
+> 单点仿真耗时与墙钟耗时比例会随 WSL2 下 `point_lio`/Nav2 与软件渲染的 CPU 竞争而变化
+> （正常路段约 0.5×，个别阶段仿真时钟可短暂快于墙钟）；`run.json` 同时记录
+> `elapsed_sim_s` 与 `elapsed_wall_s`，两者都是真实观测值。复现时允许因主机负载产生的耗时波动。
 
 ### 5.4 路点超时/失败即停验证
 
@@ -402,13 +427,13 @@ docker exec smbu_nav bash -lc '
 
 | 字段 | 数值 |
 | --- | --- |
-| 初始位姿 | `(0.0043, -0.0114)` |
-| 第 0 点结果 | `timeout`（`timed_out_index = 0`） |
+| 初始位姿 | `(0.0042, -0.0114)` |
+| 第 0 点结果 | `timeout`（`timed_out_index = 0`，`failure_index = 0`） |
 | 第 1–3 点结果 | `not_attempted`（未继续执行） |
 | 动作状态 | `canceled` |
-| 取消后停止位姿 | `(0.2519, -0.0045)`，随后 2 s 再次查询为 `(0.2554, -0.0055)`，已停住 |
+| 取消后停止位姿 | `(0.2521, -0.0063)`；随后再次查询为 `(0.2530, -0.0061)`，已停住 |
 | 总体结果 | `failed` |
-| 总耗时 | `3.039 s`（墙钟） |
+| 总耗时 | 仿真 `1.649 s` / 墙钟 `3.019 s` |
 
 ---
 
@@ -424,11 +449,11 @@ docker exec smbu_nav bash -lc '
 {
   "goal": {"x": 1.5, "y": 0.0, "yaw": 0.0},
   "tolerances": {"xy_m": 0.15, "yaw_rad": 0.15, "timeout_s": 60.0},
-  "final_pose": {"x": 1.4203, "y": -0.0108, "yaw": 0.0006},
-  "position_error_m": 0.0804,
-  "heading_error_rad": 0.00057,
-  "elapsed_sim_s": 3.592,
-  "elapsed_wall_s": 6.413,
+  "final_pose": {"x": 1.4164, "y": -0.0107, "yaw": 0.0004},
+  "position_error_m": 0.0843,
+  "heading_error_rad": 0.000412,
+  "elapsed_sim_s": 3.504,
+  "elapsed_wall_s": 6.493,
   "action_status": "succeeded",
   "within_tolerance": true,
   "result": "success"
@@ -445,10 +470,10 @@ docker exec smbu_nav bash -lc '
 {
   "tolerances": {"xy_m": 0.15, "yaw_rad": 0.15, "timeout_s_per_waypoint": 60.0},
   "waypoints": [
-    {"index": 0, "result": "success", "position_error_m": 0.0734},
-    {"index": 1, "result": "success", "position_error_m": 0.1257},
-    {"index": 2, "result": "success", "position_error_m": 0.1202},
-    {"index": 3, "result": "success", "position_error_m": 0.1262}
+    {"index": 0, "result": "success", "position_error_m": 0.0924},
+    {"index": 1, "result": "success", "position_error_m": 0.1275},
+    {"index": 2, "result": "success", "position_error_m": 0.1198},
+    {"index": 3, "result": "success", "position_error_m": 0.0776}
   ],
   "missed_waypoints": [],
   "all_success": true,
@@ -471,6 +496,7 @@ docker exec smbu_nav bash -lc '
     {"index": 3, "result": "not_attempted"}
   ],
   "timed_out_index": 0,
+  "failure_index": 0,
   "action_status": "canceled",
   "result": "failed"
 }
@@ -480,12 +506,17 @@ docker exec smbu_nav bash -lc '
 
 ## 7. 验收对照
 
-- **任务一**：动作结果 `succeeded`；停止位置误差 `0.0804 m ≤ 0.15 m`，朝向误差
-  `0.00057 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
+自动化验收：`python scripts/verify_results.py`（`run_all.sh` 末尾会自动执行），
+当前共 **46 项检查全部 PASS**，覆盖：单点动作/误差/耗时字段与由位姿重算的一致性、
+TF 树边数 24→8 及“删边集合 == 停发清单”、8 条核心边保留、静态边存在、
+路点数/顺序/转角/每点误差、超时样例的 `timeout + not_attempted + canceled + 停住位置`。
+
+- **任务一**：动作结果 `succeeded`；停止位置误差 `0.0843 m ≤ 0.15 m`，朝向误差
+  `0.000412 rad ≤ 0.15 rad`；记录目标点、停止位姿、误差、耗时与动作结果（`results/task1/run.json`）。
 - **任务二**：修改后 TF 树 8 条边与 16 条停发清单一致
   （`results/task2/tf_after.txt`、`config/tf_block.txt`、`docs/tf_analysis.md`）；
-  同目标点复跑成功，误差 `0.0861 m / 0.00055 rad`（`results/task2/run.json`），
-  与任务一差异仅 5.7 mm / 0.0013°。
+  同目标点复跑成功，误差 `0.0769 m / 0.000563 rad`（`results/task2/run.json`），
+  停止点与任务一相差 `0.0075 m`，在允许的复跑波动范围内（< 0.05 m）。
 - **任务三**：使用上游 `nav2_waypoint_follower` 的 `/follow_waypoints` 按序到达
   4 个路点；每点均在 0.15 m / 0.15 rad 内；失败/超时样例表现为取消后在失败位置停住、
   后续路点不执行，记录与实际一致（`results/task3/run.json`、`results/task3_timeout/run.json`）。
@@ -516,6 +547,22 @@ docker exec smbu_nav bash -lc '
    方案，仿真实时率约 0.5×。若在原生 Ubuntu 22.04 + NVIDIA GPU 上运行，可去掉
    `setup/start_sim.sh` 中的 `LIBGL_ALWAYS_SOFTWARE/GALLIUM_DRIVER=llvmpipe`
    并恢复相机/裁判系统，定位与导航代码和参数无需改动。
-5. **静态 TF 导出时机**：`tf_export.py` 需要至少一个 `/tf_static` 晚加入消息。
-   请在导航日志出现 `Managed nodes are active` 后等待 2 秒以上再导出，否则可能只看到
-   动态 TF 边（本项目首次快速导出曾出现该现象，已重导完整 24 条边）。
+5. **静态 TF / 动态 TF 导出时机（已加固）**：早期版本在导航刚启动时立刻导出，曾只捕获到
+   3 条动态边（`base_footprint -> chassis` 等静态边尚未到达）；也遇到重定位
+   `map->odom` 尚未发布时导出的过滤树只有 7 条边。现在 `tf_export.py` 会先等待
+   `--min-edges` 条边且至少一条 `static` 边到达（最多 `--static-wait 30` 秒），
+   超时后仍会导出并在输出中标记 `Static edges: N`；记录中写入 `static_edges` 字段，
+   `verify_results.py` 会检查修改前后两棵树都包含静态边、边数分别为 24/8，避免回归。
+6. **路点失败/超时分类**：`nav_task.py waypoints` 区分 `timeout`（客户端单点超时并取消）、
+   `failed`（Nav2 返回的 `missed_waypoints` 中第一个未到达路点）和 `not_attempted`
+   （失败点之后未执行的路点），并在结果中增加 `failure_index`，`verify_results.py`
+   对超时样例检查“第 0 点 timeout、其余 not_attempted、动作 canceled、机器人未到达且停住”。
+7. **启动/复跑稳定性（本轮新增）**：
+   - `nav_task.py` 在发送目标时若遇到 action server 刚激活短暂拒收，会间隔 1.5 s 重试
+     最多 15 次（此前一键复跑中曾出现 `follow_waypoints goal rejected`）；
+   - 发送首个目标前先等待 `map -> base_footprint` 稳定 1.5 s（位移 ≤ 0.04 m、yaw 差 ≤ 0.05 rad），
+     避免重定位尚未收敛就下发目标导致首段路点异常缓慢（此前曾出现首点 60 s 超时）；
+   - `reset_sim.sh` 改为 `docker stop -> 2 s 等待 -> start`，避免连续重启时新 Gazebo server
+     挂到旧的 host IPC/Ignition transport 状态上，卡在 `Requesting list of world names`；
+   - `run_task*.sh` 在容器内启用 `set -e`，Python 脚本失败会立即终止并返回非零，
+     不再出现“旧结果文件没被覆盖、验收却通过”的假象。

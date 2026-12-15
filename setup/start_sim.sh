@@ -8,6 +8,11 @@ export DISPLAY=:0
 source /opt/ros/humble/setup.bash
 source /root/ros_ws/install/setup.bash
 
+# Make sure no stale Gazebo/launch process from an earlier attempt survives.
+pkill -9 -f 'ign gazebo' 2>/dev/null || true
+pkill -9 -f 'ros2 launch rmu_gazebo_simulator' 2>/dev/null || true
+sleep 1
+
 ros2 launch rmu_gazebo_simulator bringup_sim.launch.py > /tmp/sim.log 2>&1 &
 LAUNCH_PID=$!
 trap 'kill $LAUNCH_PID 2>/dev/null || true' EXIT

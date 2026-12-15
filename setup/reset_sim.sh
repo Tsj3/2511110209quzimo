@@ -1,9 +1,14 @@
 #!/bin/bash
-# Host-side (WSL) helper: restart the simulator container and wait until
-# Gazebo is actually stepping (clock > 1 s on the Ignition transport).
+# Host-side (WSL) helper: reset the simulator to the initial pose.
+# Uses stop -> short settle -> start (instead of `docker restart`) so that the
+# previous Gazebo/Ignition transport processes are fully gone before the new
+# server starts; otherwise the new server can attach to stale host-IPC state
+# and hang at "Requesting list of world names".
 set -u
 if [ "${1:-}" != "--no-restart" ]; then
-  docker restart smbu_sim >/dev/null
+  docker stop smbu_sim >/dev/null 2>&1 || true
+  sleep 2
+  docker start smbu_sim >/dev/null
   sleep 22
 fi
 for i in $(seq 1 45); do

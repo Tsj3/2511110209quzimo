@@ -12,6 +12,7 @@ import json
 import math
 import os
 import sys
+import time
 
 import rclpy
 from rclpy.node import Node
@@ -122,6 +123,18 @@ def main():
     ap.add_argument("--tf-topic", default=None)
     ap.add_argument("--tf-static-topic", default=None)
     ap.add_argument("--out-prefix", default=None, help="write <prefix>.txt/.dot/.json")
+    ap.add_argument(
+        "--static-wait",
+        type=float,
+        default=12.0,
+        help="max seconds to wait for latched static TF and min-edges before collecting",
+    )
+    ap.add_argument(
+        "--no-require-static",
+        action="store_true",
+        help="do not wait for a static TF edge (for trees without static frames)",
+    )
+    ap.add_argument("--min-edges", type=int, default=1)
     args, _ = ap.parse_known_args()
 
     ns = args.ns.strip("/")
@@ -130,9 +143,27 @@ def main():
 
     rclpy.init(args=sys.argv)
     node = TfCollector(tf_topic, static_topic)
-    node.get_logger().info(f"collecting {tf_topic} and {static_topic} for {args.duration}s")
-    end = node.get_clock().now().nanoseconds + int(args.duration * 1e9)
-    while rclpy.ok() and node.get_clock().now().nanoseconds < end:
+    node.get_logger().info(
+        f"waiting for TF on {tf_topic} / {static_topic} "
+        f"(min_edges={args.min_edges}, require_static={not args.no_require_static})"
+    )
+    t0 = time.monotonic()
+    wait_deadline = t0 + max(0.0, args.static_wait)
+    while rclpy.ok() and time.monotonic() < wait_deadline:
+        rclpy.spin_once(node, timeout_sec=0.05)
+        has_static = any(e["static"] for e in node.edges.values())
+        if len(node.edges) >= args.min_edges and (args.no_require_static or has_static):
+            break
+    waited = time.monotonic() - t0
+    has_static = any(e["static"] for e in node.edges.values())
+    node.get_logger().info(
+        f"collecting for {args.duration}s: edges={len(node.edges)}, "
+        f"static={'yes' if has_static else 'no'}, waited={waited:.1f}s"
+    )
+    # Only count messages during the collection window.
+    node.counts = {}
+    end = time.monotonic() + args.duration
+    while rclpy.ok() and time.monotonic() < end:
         rclpy.spin_once(node, timeout_sec=0.05)
     edges = node.edges
     counts = node.counts
@@ -140,11 +171,13 @@ def main():
     rclpy.shutdown()
 
     roots, children, parents = build_tree(edges)
+    static_edges = sum(1 for e in edges.values() if e["static"])
     text = render(edges, roots, children)
     text += "\n\nEdges: %d, roots: %s\n" % (len(edges), ", ".join(roots))
+    text += "Static edges: %d\n" % static_edges
     text += "Edge message counts (during %.1fs):\n" % args.duration
     for k in sorted(edges):
-        text += f"  {k[0]} -> {k[1]}: {counts[k]}\n"
+        text += f"  {k[0]} -> {k[1]}: {counts.get(k, 0)}\n"
     print(text)
     if args.out_prefix:
         os.makedirs(os.path.dirname(os.path.abspath(args.out_prefix)), exist_ok=True)
@@ -154,7 +187,12 @@ def main():
             f.write(to_dot(edges, roots, children))
         with open(args.out_prefix + ".json", "w", encoding="utf-8") as f:
             json.dump(
-                {"roots": roots, "edges": [edges[k] for k in sorted(edges)], "counts": {f"{k[0]}->{k[1]}": withcounts for k, withcounts in counts.items()}},
+                {
+                    "roots": roots,
+                    "static_edges": static_edges,
+                    "edges": [edges[k] for k in sorted(edges)],
+                    "counts": {f"{k[0]}->{k[1]}": withcounts for k, withcounts in counts.items()},
+                },
                 f,
                 indent=2,
                 ensure_ascii=False,

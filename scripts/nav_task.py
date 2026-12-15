@@ -109,6 +109,24 @@ class NavTask(Node):
             self.exec_.spin_once(timeout_sec=0.02)
         return future.done()
 
+    def send_goal_retry(self, client, req, feedback_callback=None, attempts=15):
+        """Send a goal, retrying if the action server is still activating and
+        briefly rejects the goal (observed right after lifecycle activation)."""
+        for attempt in range(1, attempts + 1):
+            if feedback_callback is None:
+                fut = client.send_goal_async(req)
+            else:
+                fut = client.send_goal_async(req, feedback_callback=feedback_callback)
+            if self.spin_until(fut, 5.0):
+                handle = fut.result()
+                if handle and handle.accepted:
+                    return handle
+            self.get_logger().warn(
+                f"goal not accepted (attempt {attempt}/{attempts}); retrying in 1.5 s"
+            )
+            self.spin_for(1.5)
+        raise RuntimeError("action server kept rejecting the goal")
+
     def get_pose(self, frame="base_footprint", timeout=5.0):
         """Return dict with x,y,yaw,stamp_s for map->frame."""
         end = time.monotonic() + timeout
@@ -131,6 +149,27 @@ class NavTask(Node):
             except TransformException:
                 continue
         raise RuntimeError(f"TF map->{frame} unavailable after {timeout}s")
+
+    def wait_localization_stable(self, timeout=25.0, window=1.5, pos_tol=0.04, yaw_tol=0.05):
+        """Wait until map->base_footprint is available and stable for one
+        window, so the first goal is not sent while relocalization is still
+        converging (which can make the first leg much slower than expected)."""
+        end = time.monotonic() + timeout
+        prev = None
+        while time.monotonic() < end:
+            try:
+                pose = self.get_pose(timeout=1.0)
+            except RuntimeError:
+                continue
+            if prev is not None:
+                dpos = math.hypot(pose["x"] - prev["x"], pose["y"] - prev["y"])
+                dyaw = abs(wrap_angle(pose["yaw"] - prev["yaw"]))
+                if dpos <= pos_tol and dyaw <= yaw_tol:
+                    return pose
+            prev = pose
+            self.spin_for(window)
+        self.get_logger().warn("localization stability wait timed out; continuing")
+        return self.get_pose()
 
     def make_pose(self, x, y, yaw):
         p = PoseStamped()
@@ -158,17 +197,14 @@ class NavTask(Node):
         self.get_logger().info("waiting for navigate_to_pose action server...")
         if not self.nav_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("navigate_to_pose server unavailable")
-        init = self.get_pose()
+        init = self.wait_localization_stable()
         goal_pose = self.make_pose(goal["x"], goal["y"], goal["yaw"])
 
         req = NavigateToPose.Goal()
         req.pose = goal_pose
-        sim_start, wall_start = self.sim_now(), time.monotonic()
-        send_future = self.nav_client.send_goal_async(req)
-        if not self.spin_until(send_future, 10.0):
-            raise RuntimeError("send_goal_async timed out")
-        handle = send_future.result()
+        handle = self.send_goal_retry(self.nav_client, req)
         accepted = bool(handle and handle.accepted)
+        sim_start, wall_start = self.sim_now(), time.monotonic()
 
         timed_out = False
         status = GoalStatus.STATUS_UNKNOWN
@@ -225,7 +261,7 @@ class NavTask(Node):
         self.get_logger().info("waiting for follow_waypoints action server...")
         if not self.wp_client.wait_for_server(timeout_sec=60.0):
             raise RuntimeError("follow_waypoints server unavailable")
-        init = self.get_pose()
+        init = self.wait_localization_stable()
         req = FollowWaypoints.Goal()
         req.poses = [self.make_pose(w["x"], w["y"], w["yaw"]) for w in waypoints]
 
@@ -293,12 +329,13 @@ class NavTask(Node):
         def feedback_cb(fb):
             state["fb_idx"] = int(fb.feedback.current_waypoint)
 
-        send_future = self.wp_client.send_goal_async(req, feedback_callback=feedback_cb)
-        if not self.spin_until(send_future, 10.0):
-            raise RuntimeError("follow_waypoints send_goal_async timed out")
-        handle = send_future.result()
-        if not handle or not handle.accepted:
-            raise RuntimeError("follow_waypoints goal rejected")
+        handle = self.send_goal_retry(self.wp_client, req, feedback_callback=feedback_cb)
+        # Start timing after the goal is actually accepted (retries may have
+        # consumed time while the lifecycle manager was still activating).
+        sim_start, wall_start = self.sim_now(), time.monotonic()
+        state["wp_start_sim"] = sim_start
+        state["wp_start_wall"] = wall_start
+        sim_ref[0] = sim_start
 
         result_future = handle.get_result_async()
         timed_out_index = None
@@ -361,13 +398,28 @@ class NavTask(Node):
         final = self.get_pose()
         # Finalize the last active waypoint using the settled pose.
         finalize_point(state["current"], sim_end, wall_end, final)
+        failure_index = None
         for i in range(n):
             if records[i]["result"] == "success":
                 continue
             if i == timed_out_index:
                 records[i]["result"] = "timeout"
+                if failure_index is None:
+                    failure_index = i
             elif i in missed:
+                if failure_index is None:
+                    records[i]["result"] = "failed"
+                    failure_index = i
+                else:
+                    records[i]["result"] = "not_attempted"
+            elif (
+                failure_index is None
+                and i == state["current"]
+                and status in (GoalStatus.STATUS_ABORTED, GoalStatus.STATUS_CANCELED)
+                and i not in state["entered"]
+            ):
                 records[i]["result"] = "failed"
+                failure_index = i
             else:
                 records[i]["result"] = "not_attempted"
         all_success = all(r["result"] == "success" for r in records)
@@ -383,6 +435,7 @@ class NavTask(Node):
             "action_status": STATUS_NAME.get(status, str(status)),
             "missed_waypoints": missed,
             "timed_out_index": timed_out_index,
+            "failure_index": failure_index,
             "elapsed_sim_s": sim_end - sim_start,
             "elapsed_wall_s": wall_end - wall_start,
             "all_success": bool(all_success),
@@ -449,7 +502,7 @@ def main():
             with open(args.out, "w", encoding="utf-8") as f:
                 f.write(text + "\n")
     finally:
-        node.executor.shutdown()
+        node.exec_.shutdown()
         node.destroy_node()
         rclpy.shutdown()
 
